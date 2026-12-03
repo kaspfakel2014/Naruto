@@ -1,0 +1,309 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #120d0b;
+  --parchment: #f3e4c6;
+  --gold: #f7c948;
+  --orange: #e86b24;
+  --crimson: #b8251e;
+  --green: #38b249;
+  --blue: #2f80ed;
+  --border: #8c5d30;
+  --ink: #2b190d;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.font-display {
+  font-family: "Cinzel", Georgia, serif;
+}
+
+.font-num {
+  font-family: "JetBrains Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-game {
+  font-family: "Fredoka", "Baloo 2", "Nunito", "Rubik", "Plus Jakarta Sans", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.text-stroke-dark {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2.6px #120804;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.text-stroke-sm {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.8px #120804;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.88);
+}
+
+.bg-seigaiha-green {
+  background-color: #0f2a18;
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 100%,
+      #2b6639 0px,
+      #1f4d2b 4px,
+      #0f2a18 5px,
+      #1f4d2b 9px,
+      #0f2a18 10px,
+      #1f4d2b 14px,
+      #0f2a18 15px,
+      #1f4d2b 19px,
+      transparent 20px
+    ),
+    repeating-radial-gradient(
+      circle at 50% 100%,
+      #2b6639 0px,
+      #1f4d2b 4px,
+      #0f2a18 5px,
+      #1f4d2b 9px,
+      #0f2a18 10px,
+      #1f4d2b 14px,
+      #0f2a18 15px,
+      #1f4d2b 19px,
+      #0f2a18 20px
+    );
+  background-size: 40px 20px;
+  background-position: 0 0, 20px 10px;
+}
+
+.bg-parchment-panel {
+  background-color: #eee0ba;
+  background-image:
+    linear-gradient(180deg, rgba(255, 248, 226, 0.62) 0%, rgba(226, 202, 146, 0.45) 100%),
+    repeating-linear-gradient(90deg, rgba(140, 93, 48, 0.045) 0px, rgba(140, 93, 48, 0.045) 1px, transparent 1px, transparent 18px),
+    repeating-linear-gradient(0deg, rgba(140, 93, 48, 0.04) 0px, rgba(140, 93, 48, 0.04) 1px, transparent 1px, transparent 18px);
+}
+
+.bg-orange-ribbon {
+  background-color: #b84208;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 224, 130, 0.1) 0px,
+      rgba(255, 224, 130, 0.1) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(90, 22, 4, 0.24) 0px,
+      rgba(90, 22, 4, 0.24) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    linear-gradient(180deg, #e88320 0%, #c94b0b 52%, #8a2804 100%);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes frogHop {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-14px);
+  }
+}
+
+.animate-frog {
+  animation: frogHop 0.45s infinite alternate ease-in-out;
+}
+
+@keyframes chakraPulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 8px #38b6ff);
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 20px #7ce8ff);
+    transform: scale(1.04);
+  }
+}
+
+.animate-chakra {
+  animation: chakraPulse 1.8s infinite ease-in-out;
+}
+
+@keyframes runnerBounce {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-runner {
+  animation: runnerBounce 0.38s infinite ease-in-out;
+}
+
+@keyframes spriteRun {
+  0%, 100% {
+    transform: translateY(-6px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(6px) rotate(3deg);
+  }
+}
+
+.animate-sprite-run {
+  animation: spriteRun 0.4s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+@keyframes strideFront {
+  0%, 100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(12deg);
+  }
+}
+
+@keyframes strideBack {
+  0%, 100% {
+    transform: rotate(12deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+.shinobi-leg-front {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: strideFront 0.38s infinite ease-in-out;
+}
+
+.shinobi-leg-back {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: strideBack 0.38s infinite ease-in-out;
+}
+
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  40% { transform: translateX(6px) rotate(1deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.animate-hit-shake {
+  animation: hitShake 0.25s ease-out;
+}
+
+@keyframes floatDmg {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(0.9);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-38px) scale(0.95);
+  }
+}
+
+.animate-float-dmg {
+  animation: floatDmg 0.8s ease-out forwards;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marqueeScroll 22s linear infinite;
+}
+
+.faction-frame-pattern {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 224, 130, 0.16) 0px,
+      rgba(255, 224, 130, 0.16) 2px,
+      transparent 2px,
+      transparent 8px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.28) 0px,
+      rgba(0, 0, 0, 0.28) 2px,
+      transparent 2px,
+      transparent 8px
+    );
+}
+
+.faction-wave-overlay {
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 100%,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 3px,
+      transparent 4px,
+      transparent 16px
+    );
+  background-size: 36px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-frog,
+  .animate-chakra,
+  .animate-runner,
+  .animate-sprite-run,
+  .shinobi-leg-front,
+  .shinobi-leg-back,
+  .animate-hit-shake,
+  .animate-float-dmg,
+  .animate-marquee {
+    animation: none !important;
+  }
+}

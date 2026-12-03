@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Shinobi Dawn — v1.0.50 [Server 1]</title>
+  <style>
+    :root {
+      --bg: #120d0b;
+      --parchment: #f3e4c6;
+      --gold: #f7c948;
+      --orange: #e86b24;
+      --crimson: #b8251e;
+      --green: #38b249;
+      --blue: #2f80ed;
+      --border: #8c5d30;
+      --ink: #2b190d;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #050505; color: #fff; display: flex; justify-content: center; align-items: center; min-height: 100dvh; overflow: hidden; }
+    #app { position: relative; width: 100%; max-width: 430px; height: 100dvh; max-height: 932px; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 40px rgba(0,0,0,0.95); }
+
+    /* SPLASH / LOGIN */
+    #login-screen { position: absolute; inset: 0; z-index: 90; background: radial-gradient(circle at 50% 22%, #3a4f7a 0%, #1c2235 45%, #090a10 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 14px; }
+    #login-screen.hidden { display: none; }
+    .login-top-bar { display: flex; justify-content: space-between; align-items: flex-start; }
+    .login-side-icons { display: flex; flex-direction: column; gap: 8px; }
+    .login-ico { width: 42px; height: 42px; border-radius: 50%; background: rgba(18,14,12,0.85); border: 1.5px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; }
+    .login-ico small { font-size: 7px; color: #ffe799; font-weight: 800; }
+    .splash-quote { background: rgba(0,0,0,0.68); border-top: 1px solid #8c5d30; border-bottom: 1px solid #8c5d30; padding: 6px; font-size: 12px; color: #ffe3a3; font-style: italic; text-align: center; margin-bottom: 10px; }
+    .server-box { background: rgba(15,12,10,0.88); border: 1.5px solid var(--gold); border-radius: 10px; padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 10px; }
+    .start-btn { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #fff3b0; background: linear-gradient(180deg, #ffcf40, #d47e00); color: #3a1900; font-size: 20px; font-weight: 900; cursor: pointer; }
+    #loading-overlay { position: absolute; inset: 0; z-index: 95; background: rgba(0,0,0,0.84); display: none; flex-direction: column; align-items: center; justify-content: center; }
+    #loading-overlay.show { display: flex; }
+    .frog-bounce { font-size: 56px; animation: frogHop 0.45s infinite alternate ease-in-out; }
+    @keyframes frogHop { from { transform: translateY(0); } to { transform: translateY(-14px); } }
+
+    /* TOP HUD */
+    .top-hud { position: relative; z-index: 35; background: linear-gradient(180deg, rgba(12,9,8,0.97), rgba(24,17,14,0.9)); padding: 7px 8px 5px; border-bottom: 1.5px solid rgba(247,201,72,0.4); }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+    .profile-wrap { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .avatar-box { position: relative; width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--gold); overflow: hidden; background: #1e1612; flex-shrink: 0; }
+    .lvl-tag { position: absolute; bottom: 0; right: 0; background: rgba(0,0,0,0.85); color: var(--gold); font-size: 9px; font-weight: 900; padding: 0 4px; border-top-left-radius: 6px; }
+    .meta-col { line-height: 1.15; }
+    .meta-name { font-size: 12px; font-weight: 800; display: flex; align-items: center; gap: 4px; }
+    .admin-tag { background: linear-gradient(90deg, #ff3b30, #ff9500); font-size: 8px; font-weight: 900; padding: 1px 4px; border-radius: 4px; }
+    .meta-cp { font-size: 11px; font-weight: 800; color: #ffd966; }
+    .meta-srv { font-size: 8.5px; color: #b9a789; }
+    .vip-pill { background: linear-gradient(180deg, #ff7700, #a31b07); border: 1px solid var(--gold); border-radius: 6px; padding: 2px 6px; font-size: 10px; font-weight: 900; color: #ffea94; cursor: pointer; }
+    .res-group { display: flex; gap: 4px; align-items: center; }
+    .res-pill { display: flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.68); border: 1px solid rgba(255,255,255,0.22); border-radius: 12px; padding: 2px 5px; font-size: 10px; font-weight: 800; }
+    .res-plus { width: 14px; height: 14px; border-radius: 50%; border: none; background: var(--green); color: #fff; font-size: 11px; font-weight: 900; line-height: 14px; padding: 0; cursor: pointer; }
+    .hud-sub { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 9px; color: #d6c3a1; }
+    .adm-btn { background: linear-gradient(90deg, #b8251e, #e86b24); border: 1px solid var(--gold); color: #fff; font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 10px; cursor: pointer; }
+
+    /* VIEWPORT & SCREENS */
+    #main-view { position: relative; flex: 1; overflow: hidden; }
+    .screen { display: none; width: 100%; height: 100%; position: relative; overflow-y: auto; overflow-x: hidden; flex-direction: column; }
+    .screen.active { display: flex; }
+
+    /* KONOHA */
+    .events-top { position: absolute; top: 6px; left: 6px; right: 6px; z-index: 20; display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px 2px; pointer-events: none; }
+    .ev-btn { pointer-events: auto; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .ev-circle { width: 32px; height: 32px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #4b382f, #17100d); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.8); position: relative; }
+    .ev-dot { position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; background: #ff2d20; border: 1px solid #fff; border-radius: 50%; }
+    .ev-lbl { font-size: 7.5px; font-weight: 700; text-align: center; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; line-height: 1.05; margin-top: 1px; }
+    .events-right { position: absolute; top: 104px; right: 6px; z-index: 20; display: flex; flex-direction: column; gap: 7px; align-items: center; }
+    .chat-bubble { width: 36px; height: 36px; border-radius: 50%; background: rgba(20,15,12,0.88); border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 16px; position: relative; cursor: pointer; }
+    .chat-badge { position: absolute; top: -4px; right: -4px; background: #e0281f; color: #fff; font-size: 9px; font-weight: 900; padding: 1px 4px; border-radius: 8px; border: 1px solid #fff; }
+    .konoha-scroll { width: 100%; height: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; position: relative; }
+    .konoha-map { position: relative; width: 1580px; height: 100%; background: radial-gradient(circle at 55% 22%, rgba(255,230,150,0.3), transparent 55%), linear-gradient(180deg, #5ba5d9 0%, #9fd4ea 25%, #3c6932 30%, #5c4b37 54%, #2e231b 100%); }
+    .hokage-rock { position: absolute; top: 14%; left: 340px; width: 780px; height: 165px; background: linear-gradient(180deg, #9d876d, #6a5642); clip-path: polygon(0 100%, 4% 32%, 17% 14%, 33% 26%, 50% 8%, 68% 22%, 85% 11%, 96% 36%, 100% 100%); display: flex; align-items: center; justify-content: space-around; padding: 0 70px; font-size: 24px; opacity: 0.92; }
+    .bldg { position: absolute; border-radius: 10px 10px 4px 4px; border: 2px solid rgba(247,201,72,0.5); background: linear-gradient(180deg, #a83224 0%, #6f1e14 35%, #d6be96 36%, #ac9268 100%); box-shadow: 0 8px 18px rgba(0,0,0,0.6); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; cursor: pointer; }
+    .bldg:active { transform: scale(0.96); }
+    .bldg-ico { font-size: 23px; margin-bottom: 3px; }
+    .bldg-name { background: rgba(15,10,8,0.9); border: 1px solid var(--gold); color: #ffe8a3; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
+
+    /* BOTTOM NAV */
+    .bottom-nav { position: relative; z-index: 35; height: 58px; background: linear-gradient(180deg, #2a1d17 0%, #140d0a 100%); border-top: 2px solid #8c6239; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; }
+    .nav-btn { background: none; border: none; color: #bda684; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 3px 0; }
+    .nav-btn .ico { font-size: 18px; line-height: 1; }
+    .nav-btn span { font-size: 8.5px; font-weight: 700; }
+    .nav-btn.active { color: var(--gold); }
+    .nav-btn.center-challenge { margin-top: -15px; }
+    .nav-btn.center-challenge .ico { width: 45px; height: 45px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff5c38, #8e130c); border: 2.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 12px rgba(232,107,36,0.85); }
+
+    /* UI ELEMENTS */
+    .sub-tabs { display: flex; background: #231814; border-bottom: 2px solid var(--border); overflow-x: auto; flex-shrink: 0; align-items: center; }
+    .sub-tab { flex: 1; min-width: 58px; padding: 9px 5px; background: none; border: none; color: #c2b092; font-size: 10.5px; font-weight: 800; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .sub-tab.active { color: var(--gold); background: rgba(247,201,72,0.12); border-bottom-color: var(--gold); }
+    .elem-bar { display: flex; justify-content: space-around; padding: 5px 6px; background: #2c2019; border-bottom: 1px solid #59412b; flex-shrink: 0; gap: 3px; }
+    .elem-btn { background: #1a120e; border: 1.5px solid #785937; color: #fff; border-radius: 14px; padding: 3px 7px; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .elem-btn.active { border-color: var(--gold); background: #5a3818; color: var(--gold); }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; padding: 9px; background: var(--parchment); color: var(--ink); flex: 1; align-content: start; overflow-y: auto; }
+    .n-card { background: linear-gradient(180deg, #3c2c22, #1f1612); border: 2px solid #9c7138; border-radius: 8px; padding: 4px; text-align: center; color: #fff; position: relative; cursor: pointer; }
+    .n-card.selected { border-color: #00ff88; box-shadow: 0 0 10px #00ff88; }
+    .n-lvl { position: absolute; top: 3px; left: 3px; z-index: 2; font-size: 9px; font-weight: 800; background: rgba(0,0,0,0.8); padding: 1px 4px; border-radius: 4px; }
+    .n-elem { position: absolute; top: 3px; right: 3px; z-index: 2; font-size: 10px; }
+    .n-portrait { width: 58px; height: 58px; margin: 10px auto 3px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,215,100,0.35); background: #1a1210; display: flex; align-items: center; justify-content: center; }
+    .n-name { font-size: 9.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .n-stars { color: #ffcf40; font-size: 9px; letter-spacing: -1px; }
+
+    .btn-game { flex: 1; padding: 9px 8px; border-radius: 8px; border: 1.5px solid #ffd86b; font-weight: 800; font-size: 11px; color: #fff; cursor: pointer; text-shadow: 0 1px 2px #000; }
+    .btn-green { background: linear-gradient(180deg, #48c958, #247d2f); }
+    .btn-orange { background: linear-gradient(180deg, #ff962e, #b84a0b); }
+    .btn-red { background: linear-gradient(180deg, #e03e36, #8c1711); }
+    .btn-blue { background: linear-gradient(180deg, #479bff, #1c58b3); }
+    .btn-purple { background: linear-gradient(180deg, #a64dff, #5a189a); }
+
+    .chakra-aura { animation: chakraPulse 1.8s infinite ease-in-out; display: inline-block; }
+    @keyframes chakraPulse { 0%, 100% { filter: drop-shadow(0 0 8px #38b6ff); transform: scale(1); } 50% { filter: drop-shadow(0 0 22px #7ce8ff); transform: scale(1.04); } }
+
+    .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 8px auto; }
+    .wheel-disk { width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--gold); background: conic-gradient(#8e241b 0deg 45deg, #2b4c7e 45deg 90deg, #3c6e2f 90deg 135deg, #6b3878 135deg 180deg, #9c5914 180deg 225deg, #2b4c7e 225deg 270deg, #8e241b 270deg 315deg, #3c6e2f 315deg 360deg); transition: transform 2s cubic-bezier(0.15, 0.85, 0.25, 1); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 22px rgba(247,201,72,0.5); }
+    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 20px; z-index: 5; }
+    .wheel-hub { width: 68px; height: 68px; border-radius: 50%; background: #1e1410; border: 3px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 900; color: var(--gold); }
+
+    .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px; background: var(--parchment); color: var(--ink); flex: 1; overflow-y: auto; align-content: start; }
+    .shop-card { background: #fff9ec; border: 2px solid #b58442; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+    .tower-floor { background: linear-gradient(90deg, #332419, #543822); border: 2px solid #b58442; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+    .dark-arena { flex: 1; background: radial-gradient(circle at 50% 35%, #5c1914 0%, #140808 100%); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto; }
+    .quest-row { background: #fff8ea; border: 1px solid #cbb68f; border-radius: 8px; padding: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; color: var(--ink); }
+    .detail-hero { background: radial-gradient(circle at center, #6b2218 0%, #1c0c0a 100%); padding: 10px; border-bottom: 2px solid var(--border); flex-shrink: 0; }
+    .detail-top-grid { display: grid; grid-template-columns: 54px 1fr 54px; align-items: center; gap: 6px; }
+    .gear-col { display: flex; flex-direction: column; gap: 5px; }
+    .gear-slot { height: 42px; background: rgba(20,14,12,0.85); border: 1.5px solid #c48e44; border-radius: 8px; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; }
+    .gear-slot span { position: absolute; bottom: 1px; right: 3px; font-size: 8px; color: var(--gold); font-weight: 800; }
+    .mini-chip { background: rgba(0,0,0,0.68); border: 1px solid var(--gold); color: #ffe799; font-size: 9px; font-weight: 800; padding: 3px 6px; border-radius: 8px; cursor: pointer; }
+    .skill-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .skill-ico { background: #1e1512; border: 2px solid var(--gold); border-radius: 10px; padding: 6px 3px; text-align: center; cursor: pointer; font-size: 18px; color: #fff; }
+    .skill-ico small { display: block; font-size: 8px; color: #f5d887; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    .grid-3x3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .slot-cell { height: 84px; background: #e2cfa8; border: 2px dashed #946c3b; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .slot-cell.filled { border-style: solid; background: linear-gradient(180deg, #3c2c22, #1f1612); color: #fff; border-color: var(--gold); }
+
+    .beast-ring { display: flex; justify-content: space-around; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .beast-node { width: 92px; background: rgba(20,12,10,0.85); border: 2px solid #8c5d30; border-radius: 12px; padding: 7px 4px; text-align: center; cursor: pointer; }
+    .beast-node.active { border-color: var(--gold); box-shadow: 0 0 12px rgba(247,201,72,0.5); }
+
+    .guild-header { background: linear-gradient(135deg, #2d3e4e, #1a242e); padding: 12px; border-bottom: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .guild-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px; background: var(--parchment); flex: 1; align-content: start; overflow-y: auto; }
+    .guild-tile { background: linear-gradient(180deg, #4b382a, #241912); border: 2px solid #b58442; border-radius: 10px; padding: 10px 6px; text-align: center; color: #fff; cursor: pointer; font-weight: 800; font-size: 11px; }
+
+    .stage-bg { flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(180deg, #4d94db 0%, #9cd6f4 36%, #597c41 37%, #c3a16c 64%, #7a5832 100%); }
+    .runner-track { height: 105px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .runner { animation: bounce 0.42s infinite alternate ease-in-out; }
+    @keyframes bounce { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-9px) rotate(3deg); } }
+
+    .bag-item { background: linear-gradient(180deg, #4b382a, #241912); border: 2px solid #b58442; border-radius: 8px; padding: 6px 4px; text-align: center; color: #fff; position: relative; cursor: pointer; }
+    .use-tag { position: absolute; top: -5px; right: -3px; background: var(--green); color: #fff; font-size: 9px; font-weight: 900; padding: 1px 5px; border-radius: 6px; }
+    .bag-qty { position: absolute; bottom: 3px; right: 5px; font-size: 10.5px; font-weight: 900; }
+
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,0.82); z-index: 80; display: none; align-items: center; justify-content: center; padding: 12px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-height: 86%; overflow-y: auto; background: #f5e7cb; color: var(--ink); border: 3px solid #7d4e24; border-radius: 14px; padding: 12px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #cbb68f; padding-bottom: 7px; margin-bottom: 9px; }
+    .modal-head h3 { margin: 0; font-size: 15px; color: #5c210e; }
+    .close-x { background: var(--crimson); color: #fff; border: none; width: 25px; height: 25px; border-radius: 50%; font-weight: 900; cursor: pointer; }
+
+    .battle-arena { background: linear-gradient(180deg, #1d2b3a, #2c1e16); color: #fff; border-radius: 10px; padding: 10px; border: 2px solid var(--gold); }
+    .hp-bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin-top: 3px; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #48c958, #8ef58e); transition: width 0.25s; }
+    .hp-fill.enemy { background: linear-gradient(90deg, #ff4136, #ff851b); }
+
+    .toast { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.92); border: 1.5px solid var(--gold); color: #ffe89e; padding: 7px 14px; border-radius: 16px; font-size: 11px; font-weight: 800; z-index: 120; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap; }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- SPLASH / LOGIN -->
+  <div id="login-screen">
+    <div class="login-top-bar">
+      <div class="login-side-icons">
+        <div class="login-ico" onclick="toast('Admin Account: Kasper')">👤<small>Account</small></div>
+        <div class="login-ico" onclick="openModal('Notice','<p>Server 1 is live! All VIP0-10 perks & Shop tabs added.</p>')">📢<small>Notice</small></div>
+        <div class="login-ico" onclick="toast('Support: Server 1 Admin')">🎧<small>Service</small></div>
+      </div>
+      <div style="background:rgba(0,0,0,0.7); border:1px solid var(--gold); border-radius:14px; padding:4px 10px; font-size:11px; font-weight:800;">🍏 Signed in: Kasper</div>
+    </div>
+    <div style="text-align:center; margin:auto 0;">
+      <div style="font-size:26px; font-weight:900; color:#ffe799; text-shadow:0 3px 10px #000;">SHINOBI DAWN</div>
+      <div style="font-size:11px; color:#9bd1ff; margin-bottom:10px;">Kaguya &amp; Team 7 Edition</div>
+      <div id="splash-portraits" style="display:flex; justify-content:center; gap:6px; align-items:flex-end;"></div>
+    </div>
+    <div>
+      <div class="splash-quote">"No need to accept a fate I don't like."</div>
+      <div class="server-box" onclick="openServerSelect()">
+        <div><span style="color:#48c958;">●</span> <b id="login-srv-label">S1 • Konoha [ADMIN]</b></div>
+        <span style="color:#48c958; font-size:12px; font-weight:800;">Select server ▾</span>
+      </div>
+      <button class="start-btn" onclick="enterGame()">Start</button>
+      <div style="text-align:right; font-size:10px; color:#ccc; margin-top:6px;">Version No.: v1.0.50</div>
+    </div>
+  </div>
+
+  <div id="loading-overlay"><div class="frog-bounce">🐸</div><div style="font-weight:900; font-size:18px; color:var(--gold); margin-top:8px;">Loading ...</div></div>
+
+  <!-- TOP HUD -->
+  <div class="top-hud">
+    <div class="hud-top">
+      <div class="profile-wrap" onclick="openAdminModal()">
+        <div class="avatar-box" id="hud-avatar"></div>
+        <div class="meta-col">
+          <div class="meta-name"><span id="hud-name">Kasper</span><span class="admin-tag">ADMIN</span></div>
+          <div class="meta-cp">⚔️ <span id="hud-cp">8.71M</span></div>
+          <div class="meta-srv" id="hud-server">S1 • Konoha</div>
+        </div>
+      </div>
+      <div class="vip-pill" onclick="openBenefitModal('vip')">VP <span id="hud-vip">5</span></div>
+      <div class="res-group">
+        <div class="res-pill">🪙 <span id="hud-gold">2.71M</span> <button class="res-plus" onclick="openAdminModal()">+</button></div>
+        <div class="res-pill">💎 <span id="hud-gems">7762</span> <button class="res-plus" onclick="openBenefitModal('topup')">+</button></div>
+      </div>
+    </div>
+    <div class="hud-sub">
+      <span id="server-time">Server Time: UTC -4 --:--</span>
+      <button class="adm-btn" onclick="openAdminModal()">👑 Admin S1</button>
+    </div>
+  </div>
+
+  <!-- MAIN VIEW -->
+  <div id="main-view">
+    <section id="screen-konoha" class="screen active">
+      <div class="events-top" id="events-top"></div>
+      <div class="events-right">
+        <div class="ev-btn" onclick="openBenefitModal('topup')"><div class="ev-circle">🌀<div class="ev-dot"></div></div><div class="ev-lbl">Summoning</div></div>
+        <div class="ev-btn" onclick="openBenefitModal('daily')"><div class="ev-circle">🏷️</div><div class="ev-lbl">Daily<br>Discount</div></div>
+        <div class="ev-btn" onclick="openBenefitModal('daily')"><div class="ev-circle">💎</div><div class="ev-lbl">Super<br>Value</div></div>
+        <div class="chat-bubble" onclick="openChatModal()">💬<div class="chat-badge">66</div></div>
+      </div>
+      <div class="konoha-scroll"><div class="konoha-map" id="konoha-map"><div class="hokage-rock">🗿 🗿 🗿 🗿</div></div></div>
+    </section>
+
+    <section id="screen-ninja" class="screen">
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="setNinjaHubTab('roster', this)">Ninja</button>
+        <button class="sub-tab" onclick="setNinjaHubTab('gallery', this)">Gallery</button>
+        <button class="sub-tab" onclick="setNinjaHubTab('summons', this)">Summons</button>
+        <button class="sub-tab" onclick="setNinjaHubTab('soul', this)">Soul</button>
+        <button class="btn-game btn-orange" style="flex:none; margin:4px 6px; padding:4px 9px;" onclick="switchScreen('lineup')">⚔️ Lineup</button>
+      </div>
+      <div id="ninja-hub-body" style="flex:1; display:flex; flex-direction:column; overflow:hidden;"></div>
+    </section>
+
+    <section id="screen-detail" class="screen"></section>
+    <section id="screen-lineup" class="screen"></section>
+
+    <section id="screen-bag" class="screen">
+      <div style="background:linear-gradient(135deg,#6b241c,#29120f); padding:10px 12px; display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--border);">
+        <div><div style="font-size:15px; font-weight:900; color:var(--gold);">Ninja Bag</div><div style="font-size:11px; color:#edd9b9;">Tap items to inspect or Use</div></div>
+        <div style="font-size:34px;">👘</div>
+      </div>
+      <div class="sub-tabs">
+        <button class="sub-tab active" onclick="setBagTab('all', this)">All</button>
+        <button class="sub-tab" onclick="setBagTab('gear', this)">Gear</button>
+        <button class="sub-tab" onclick="setBagTab('item', this)">Item</button>
+        <button class="sub-tab" onclick="setBagTab('shard', this)">Shard</button>
+        <button class="sub-tab" onclick="setBagTab('special', this)">Special</button>
+        <button class="sub-tab" onclick="setBagTab('summons', this)">Summons</button>
+        <button class="sub-tab" onclick="setBagTab('acc', this)">Acc</button>
+      </div>
+      <div class="grid-cards" id="bag-grid"></div>
+    </section>
+
+    <section id="screen-challenge" class="screen">
+      <div class="stage-bg">
+        <div style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:20px; font-weight:900; text-shadow:0 2px 4px #000;">Stage <span id="stage-num">616</span></div>
+          <button class="mini-chip" style="font-size:11px; padding:6px 10px;" onclick="openQuestModal()">📜 Quest (<span id="quest-count">4</span>)</button>
+        </div>
+        <div class="runner-track" id="stage-runners"></div>
+        <div>
+          <div style="display:flex; justify-content:space-around; background:rgba(15,10,8,0.82); margin:0 10px; padding:5px; border-radius:8px; font-size:10.5px; font-weight:800; color:#ffe391;">
+            <span>🪙 +2050/m</span><span>⭐ +2078/m</span><span>🎒 +2252/m</span>
+          </div>
+          <div style="background:rgba(15,11,9,0.9); margin:6px 10px; border-radius:12px; border:1.5px solid var(--gold); padding:9px 12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <div style="font-size:12px; font-weight:800; color:var(--gold);">⏳ Idle Income (04:30)</div>
+              <div style="font-size:11px; color:#8ef58e;">Stored: <span id="idle-gold-preview">851K</span> Gold • <span id="idle-pills-preview">49</span> Pills</div>
+            </div>
+            <button class="btn-game btn-orange" style="flex:none; font-size:20px; padding:6px 12px;" onclick="openIdleModal()">🎁</button>
+          </div>
+        </div>
+        <div style="background:rgba(18,13,11,0.95); padding:9px; display:grid; grid-template-columns:1fr 1.35fr 1fr; gap:7px; border-top:2px solid var(--border);">
+          <button class="btn-game btn-blue" onclick="quickCombat()">Quick Combat</button>
+          <button class="btn-game btn-red" onclick="startLiveBattle('Stage ' + state.player.stage + ' Boss')">Challenge Boss</button>
+          <button class="btn-game btn-green" onclick="switchScreen('ninja')">Power Up</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screen-guild" class="screen"></section>
+    <section id="screen-beast" class="screen"></section>
+    <section id="screen-workshop" class="screen"></section>
+    <section id="screen-altar" class="screen"></section>
+    <section id="screen-recruit" class="screen"></section>
+    <section id="screen-kinjutsu" class="screen"></section>
+    <section id="screen-shop" class="screen"></section>
+    <section id="screen-lucky" class="screen"></section>
+    <section id="screen-tower" class="screen"></section>
+    <section id="screen-war" class="screen"></section>
+    <section id="screen-benefit" class="screen"></section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-screen="konoha" onclick="switchScreen('konoha', this)"><div class="ico">⛩️</div><span>Konoha</span></button>
+    <button class="nav-btn" data-screen="ninja" onclick="switchScreen('ninja', this)"><div class="ico">🥷</div><span>Ninja</span></button>
+    <button class="nav-btn" data-screen="bag" onclick="switchScreen('bag', this)"><div class="ico">🎒</div><span>Bag</span></button>
+    <button class="nav-btn center-challenge" data-screen="challenge" onclick="switchScreen('challenge', this)"><div class="ico">🔥</div><span>Training</span></button>
+    <button class="nav-btn" data-screen="tower" onclick="switchScreen('tower', this)"><div class="ico">🗻</div><span>Trial</span></button>
+    <button class="nav-btn" data-screen="guild" onclick="switchScreen('guild', this)"><div class="ico">🛡️</div><span>Guild</span></button>
+    <button class="nav-btn" data-screen="beast" onclick="switchScreen('beast', this)"><div class="ico">🦊</div><span>Tailed Beast</span></button>
+  </nav>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-box">
+      <div class="modal-head"><h3 id="modal-title">Window</h3><button class="close-x" onclick="closeModal()">✕</button></div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const PNG_ASSETS = {};
+
+/* CANONICAL ANIME SVG ITEM ICONS */
+function svgIcon(type, size = 26) {
+  const icons = {
+    kunai: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><path d="M26 4L14 16l2 2L28 6l-2-2z" fill="#cfd8dc" stroke="#37474f" stroke-width="1.5"/><path d="M14 16l-6 6 2 2 6-6z" fill="#5d4037"/><circle cx="7" cy="25" r="2.5" fill="none" stroke="#ffd54f" stroke-width="2"/></svg>`,
+    scroll: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><rect x="6" y="7" width="20" height="18" rx="3" fill="#ffe0b2" stroke="#8d6e63" stroke-width="1.8"/><rect x="4" y="6" width="4" height="20" rx="1.5" fill="#d32f2f"/><rect x="24" y="6" width="4" height="20" rx="1.5" fill="#d32f2f"/><circle cx="16" cy="16" r="4" fill="#d32f2f"/></svg>`,
+    kinjutsu: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><rect x="6" y="7" width="20" height="18" rx="3" fill="#e1bee7" stroke="#4a148c" stroke-width="1.8"/><rect x="4" y="6" width="4" height="20" rx="1.5" fill="#6a1b9a"/><rect x="24" y="6" width="4" height="20" rx="1.5" fill="#6a1b9a"/><polygon points="16,11 20,19 12,19" fill="#ffd54f"/></svg>`,
+    magatama: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><path d="M18 6c-6 0-10 5-10 11 0 5 4 9 9 9 3 0 5-2 5-4 0-3-3-3-3-6 0-3 3-5 3-7 0-2-2-3-4-3z" fill="#ab47bc" stroke="#ffd54f" stroke-width="1.5"/><circle cx="14" cy="12" r="2" fill="#fff"/></svg>`,
+    shuriken: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><path d="M16 2l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#b0bec5" stroke="#263238" stroke-width="1.5"/><circle cx="16" cy="16" r="3" fill="#263238"/></svg>`,
+    pill: `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><rect x="9" y="6" width="14" height="20" rx="7" fill="#ffd54f" stroke="#e65100" stroke-width="1.8"/><rect x="9" y="16" width="14" height="10" rx="5" fill="#ef5350"/></svg>`
+  };
+  return icons[type] || '';
+}
+
+/* CANONICAL ANIME PORTRAITS FOR 22 SHINOBI */
+function animePortrait(id, size = 56) {
+  if (PNG_ASSETS[id]) return `<img src="${PNG_ASSETS[id]}" style="width:${size}px;height:${size}px;object-fit:cover;" />`;
+  const map = {
+    naruto:    { bg:'#f7931e', hair:'#ffdf33', skin:'#f7cba4', eyes:'#3498db', band:'#2c3e50', coat:'#ff6b00', mark:'whiskers', spiky:true },
+    sasuke:    { bg:'#2c3e50', hair:'#181c28', skin:'#f4d3b8', eyes:'#e74c3c', band:'', coat:'#3b4259', mark:'rinne', spiky:true },
+    madara:    { bg:'#7c1912', hair:'#111116', skin:'#ebd0bc', eyes:'#e74c3c', band:'', coat:'#a82018', mark:'sharingan', long:true },
+    itachi:    { bg:'#420c0c', hair:'#141418', skin:'#f2d6c3', eyes:'#e74c3c', band:'#222', coat:'#111', mark:'itachi', long:true },
+    pain:      { bg:'#5c3518', hair:'#e67e22', skin:'#ecc8ae', eyes:'#9b59b6', band:'#222', coat:'#111', mark:'pain', spiky:true },
+    tsunade:   { bg:'#2d5c45', hair:'#f5e076', skin:'#f7d4bc', eyes:'#7f5a38', band:'', coat:'#388e3c', mark:'diamond', long:true },
+    minato:    { bg:'#d99b18', hair:'#ffe347', skin:'#f7d1b0', eyes:'#3498db', band:'#2c3e50', coat:'#f5f5f5', mark:'', spiky:true },
+    obito:     { bg:'#4a235a', hair:'#18181f', skin:'#e8c3a5', eyes:'#9b59b6', band:'', coat:'#2e2238', mark:'mask' },
+    hashirama: { bg:'#214e34', hair:'#181412', skin:'#e2b89b', eyes:'#3b2b20', band:'#2c3e50', coat:'#9e231b', mark:'sage', long:true },
+    sakura:    { bg:'#8e3b5c', hair:'#ff9ebb', skin:'#f9d9c6', eyes:'#2ecc71', band:'#c0392b', coat:'#c0392b', mark:'diamond' },
+    temari:    { bg:'#24544c', hair:'#f3d872', skin:'#f7d4b5', eyes:'#2e8b57', band:'#3a3a44', coat:'#3c2848', mark:'', spiky:true },
+    gaara:     { bg:'#69231b', hair:'#b8291e', skin:'#f0cfb8', eyes:'#3498db', band:'', coat:'#6e1b18', mark:'love', spiky:true },
+    kakashi:   { bg:'#2b3a4a', hair:'#dce3ea', skin:'#f0ccb0', eyes:'#e74c3c', band:'#222', coat:'#2c4a34', mark:'kakashi', spiky:true },
+    jiraiya:   { bg:'#8e2c22', hair:'#eceff1', skin:'#f2cca8', eyes:'#333', band:'#b8251e', coat:'#2e6b3e', mark:'jiraiya', spiky:true },
+    orochimaru:{ bg:'#3c2154', hair:'#121218', skin:'#ebe5ef', eyes:'#f1c40f', band:'', coat:'#d7ccc8', mark:'oro', long:true },
+    shikamaru: { bg:'#2f4733', hair:'#1c1c20', skin:'#eac2a0', eyes:'#333', band:'#263238', coat:'#2e5c38', mark:'', spiky:true },
+    hinata:    { bg:'#403668', hair:'#1a1b32', skin:'#fbe2d4', eyes:'#e1dcf5', band:'#222', coat:'#9575cd', mark:'', long:true },
+    neji:      { bg:'#4c5746', hair:'#241b16', skin:'#f4d3bc', eyes:'#e1dcf5', band:'#222', coat:'#f5f5f5', mark:'', long:true },
+    guy:       { bg:'#1e6b34', hair:'#111', skin:'#e8b892', eyes:'#222', band:'#b71c1c', coat:'#2e7d32', mark:'brows' },
+    tobirama:  { bg:'#1f4b78', hair:'#e0e6ed', skin:'#f0cbb0', eyes:'#c0392b', band:'#1c2833', coat:'#21618c', mark:'tobirama', spiky:true },
+    zabuza:    { bg:'#284b5c', hair:'#1b2631', skin:'#e2c0a5', eyes:'#222', band:'#222', coat:'#34495e', mark:'kakashi', spiky:true },
+    deidara:   { bg:'#735619', hair:'#f4d03f', skin:'#f5d6be', eyes:'#3498db', band:'#222', coat:'#111', mark:'', long:true }
+  };
+  const c = map[id] || { bg:'#333', hair:'#222', skin:'#f0c8a8', eyes:'#222', band:'#333', coat:'#444', mark:'' };
+  const hairPath = c.spiky ? `M12,32 L8,14 L20,18 L28,4 L36,16 L46,6 L50,20 L58,15 L54,32 Z`
+    : c.long ? `M10,56 L12,18 Q32,2 52,18 L54,56 Z` : `M14,34 Q14,8 32,8 Q50,8 50,34 Z`;
+
+  let ex = '';
+  if (c.mark==='whiskers') ex = `<path d="M18,38 L24,39 M18,41 L24,41 M46,38 L40,39 M46,41 L40,41" stroke="#6d4c3d" stroke-width="1.4"/>`;
+  if (c.mark==='diamond') ex = `<polygon points="32,21 34.5,25 32,29 29.5,25" fill="#6c3483"/>`;
+  if (c.mark==='love') ex = `<text x="20" y="25" font-size="8" fill="#a81c07" font-weight="bold">愛</text>`;
+  if (c.mark==='itachi') ex = `<path d="M23,36 L22,42 M41,36 L42,42" stroke="#555" stroke-width="1.3"/><circle cx="20" cy="54" r="3" fill="#e74c3c"/><circle cx="44" cy="54" r="3" fill="#e74c3c"/>`;
+  if (c.mark==='pain') ex = `<circle cx="32" cy="40" r="1.2" fill="#e67e22"/><path d="M23,43 L25,44 M41,43 L39,44" stroke="#e67e22" stroke-width="1.4"/>`;
+  if (c.mark==='mask') ex = `<circle cx="32" cy="34" r="16" fill="#e67e22" stroke="#111" stroke-width="1.5"/><path d="M36,34 A6,6 0 1,1 26,34 A10,10 0 1,1 42,34" fill="none" stroke="#111" stroke-width="1.3"/><circle cx="37" cy="32" r="2.5" fill="#111"/>`;
+  if (c.mark==='kakashi') ex = `<path d="M18,36 Q32,40 46,36 L46,50 L18,50 Z" fill="#1c2329"/><line x1="20" y1="20" x2="34" y2="33" stroke="#222" stroke-width="4.5"/>`;
+  if (c.mark==='jiraiya') ex = `<path d="M22,36 L21,45 M42,36 L43,45" stroke="#c0392b" stroke-width="2.2"/>`;
+  if (c.mark==='oro') ex = `<path d="M24,35 L20,42 M40,35 L44,42" stroke="#8e44ad" stroke-width="2"/>`;
+  if (c.mark==='brows') ex = `<path d="M20,30 Q25,27 28,31 M36,31 Q39,27 44,30" stroke="#111" stroke-width="2.6" fill="none"/>`;
+  if (c.mark==='tobirama') ex = `<path d="M21,36 L19,43 M43,36 L45,43 M32,44 L32,48" stroke="#c0392b" stroke-width="1.8"/>`;
+
+  return `<svg viewBox="0 0 64 64" width="${size}" height="${size}" xmlns="http://www.w3.org/2000/svg">
+    <defs><radialGradient id="g_${id}" cx="50%" cy="35%" r="70%"><stop offset="0%" stop-color="${c.bg}"/><stop offset="100%" stop-color="#0d0908"/></radialGradient></defs>
+    <rect width="64" height="64" fill="url(#g_${id})"/>
+    <path d="M10,64 Q14,48 32,48 Q50,48 54,64 Z" fill="${c.coat}"/>
+    <path d="${hairPath}" fill="${c.hair}"/>
+    <circle cx="32" cy="34" r="15" fill="${c.skin}"/>
+    ${c.band ? `<rect x="17" y="21" width="30" height="7" rx="2" fill="${c.band}"/><rect x="26" y="22" width="12" height="5" rx="1" fill="#bdc3c7"/><circle cx="32" cy="24.5" r="1.4" fill="#2c3e50"/>` : ''}
+    <circle cx="25" cy="34" r="2.7" fill="#fff"/><circle cx="25" cy="34" r="1.8" fill="${c.eyes}"/>
+    <circle cx="39" cy="34" r="2.7" fill="#fff"/><circle cx="39" cy="34" r="1.8" fill="${c.eyes}"/>
+    <path d="M27,43 Q32,45 37,43" fill="none" stroke="#7d4e38" stroke-width="1.4" stroke-linecap="round"/>
+    ${ex}
+  </svg>`;
+}
+
+const FACTIONS = {
+  Union:{color:'#e04f3e',icon:'🔴'}, Shippu:{color:'#38b249',icon:'🟢'}, Rogue:{color:'#2f80ed',icon:'🔵'},
+  Kage:{color:'#f7c948',icon:'🟡'}, Awakened:{color:'#9b51e0',icon:'🟣'}, Super:{color:'#ff9f1c',icon:'🟠'}
+};
+
+const TEMPLATES = [
+  { id:'madara', name:'Uchiha Madara', role:'Taijutsu • Combo Pursuit', faction:'Super', hp:2757918, atk:333126, def:3876, spd:2909, stars:10, skills:[{name:'Twin Blade Dance Lv.4',type:'Active • CD 4T',desc:'255% Taijutsu DMG to front 2 rows + [Bleed].'},{name:'Kekkei Genkai Lv.5',type:'Passive',desc:'ATK +40%, HP +28%, Crit +15%.'},{name:'Susanoo: Undulating Blade',type:'Active',desc:'558% DMG + 51% Fatigue + Pursuit.'},{name:'Susanoo: Haki Lv.5',type:'Passive',desc:'+32.4% DMG vs <39% HP.'}] },
+  { id:'sasuke', name:'Sasuke', role:'Ninjutsu • Burst', faction:'Rogue', hp:2100000, atk:295000, def:3100, spd:2820, stars:9, skills:[{name:'Kirin Strike',type:'Active',desc:'290% Lightning DMG to back row + Paralyze.'},{name:'Eternal Mangekyo',type:'Passive',desc:'ATK +35%, Crit DMG +25%.'},{name:'Indra Arrow',type:'Active',desc:'480% Piercing DMG.'},{name:'Avenger Will',type:'Passive',desc:'+15% ATK per fallen ally.'}] },
+  { id:'naruto', name:'Naruto', role:'Taijutsu • AoE', faction:'Shippu', hp:2450000, atk:278000, def:3400, spd:2760, stars:9, skills:[{name:'Rasenshuriken',type:'Active',desc:'240% Wind AoE DMG.'},{name:'Sage Body',type:'Passive',desc:'HP +35%, ATK +30%.'},{name:'Tailed Beast Rasengan',type:'Active',desc:'420% DMG + Heal.'},{name:'Kurama Link',type:'Passive',desc:'Control Immune T1.'}] },
+  { id:'tsunade', name:'Tsunade', role:'Support • Healer', faction:'Kage', hp:2350000, atk:195000, def:3700, spd:2540, stars:9, skills:[{name:'Creation Rebirth',type:'Active',desc:'Heals all allies 240% ATK.'},{name:'Hundred Healings',type:'Passive',desc:'HP +40%.'},{name:'Heavenly Kick',type:'Active',desc:'310% DMG + Team ATK +15%.'},{name:'Fifth Hokage',type:'Passive',desc:'Revives once.'}] },
+  { id:'obito', name:'Obito', role:'Tank • Control', faction:'Awakened', hp:2600000, atk:240000, def:4100, spd:2680, stars:9, skills:[{name:'Kamui Vortex',type:'Active',desc:'220% AoE + Stun.'},{name:'Intangibility',type:'Passive',desc:'Dodge +25%.'},{name:'Bomb Blast Dance',type:'Active',desc:'Burn 3T.'},{name:'Rinnegan Pact',type:'Passive',desc:'DMG Red +20%.'}] },
+  { id:'minato', name:'Minato', role:'Assassin • Speed', faction:'Kage', hp:1980000, atk:288000, def:2950, spd:3250, stars:8, skills:[{name:'Flying Raijin Lv.2',type:'Active',desc:'410% DMG to lowest HP.'},{name:'Yellow Flash',type:'Passive',desc:'SPD +120.'},{name:'Rasengan Barrage',type:'Active',desc:'260% to 3 enemies.'},{name:'Hokage Guard',type:'Passive',desc:'Team SPD +10%.'}] },
+  { id:'pain', name:'Pain', role:'Mage • True DMG', faction:'Awakened', hp:2250000, atk:305000, def:3300, spd:2790, stars:9, skills:[{name:'Almighty Push',type:'Active',desc:'250% True DMG AoE.'},{name:'Six Paths',type:'Passive',desc:'ATK +38%.'},{name:'Chibaku Tensei',type:'Active',desc:'Seals 2 enemies.'},{name:'God of Rain',type:'Passive',desc:'+25% DMG vs debuffed.'}] },
+  { id:'itachi', name:'Itachi', role:'Ninjutsu • Burn', faction:'Rogue', hp:2050000, atk:298000, def:3050, spd:2950, stars:8, skills:[{name:'Amaterasu',type:'Active',desc:'Permanent Burn.'},{name:'Tsukuyomi',type:'Passive',desc:'Crit +20%.'},{name:'Totsuka Blade',type:'Active',desc:'380% seal DMG.'},{name:'Yata Mirror',type:'Passive',desc:'Blocks 30% DMG T1.'}] },
+  { id:'hashirama', name:'Hashirama', role:'Tank • Wood', faction:'Kage', hp:2900000, atk:245000, def:4300, spd:2590, stars:8, skills:[{name:'Thousand Hands',type:'Active',desc:'270% AoE + Shield.'},{name:'God of Shinobi',type:'Passive',desc:'HP +45%.'},{name:'Deep Forest',type:'Active',desc:'Entangles front row.'},{name:'First Hokage',type:'Passive',desc:'Team DEF +15%.'}] },
+  { id:'jiraiya', name:'Jiraiya [Sage]', role:'Ninjutsu • Toad', faction:'Shippu', hp:2150000, atk:270000, def:3200, spd:2600, stars:6, skills:[{name:'Giant Flame Bomb',type:'Active',desc:'245% Fire AoE.'},{name:'Sage Mode',type:'Passive',desc:'ATK +30%.'},{name:'Frog Song',type:'Active',desc:'Genjutsu Stun.'},{name:'Toad Oil',type:'Passive',desc:'Burn +20%.'}] },
+  { id:'tobirama', name:'Senju Tobirama', role:'Water • Speed', faction:'Kage', hp:2050000, atk:268000, def:3100, spd:3020, stars:6, skills:[{name:'Water Severing Wave',type:'Active',desc:'260% Water DMG.'},{name:'Second Hokage',type:'Passive',desc:'SPD +90.'},{name:'Flying Raijin Slash',type:'Active',desc:'320% DMG.'},{name:'Edo Tensei',type:'Passive',desc:'Revive boost.'}] },
+  { id:'shikamaru', name:'Shikamaru', role:'Control • Tactician', faction:'Shippu', hp:1650000, atk:185000, def:2800, spd:2700, stars:5, skills:[{name:'Shadow Possession',type:'Active',desc:'Stuns 2 enemies.'},{name:'IQ 200',type:'Passive',desc:'Team HIT +15%.'},{name:'Shadow Stitching',type:'Active',desc:'200% Piercing.'},{name:'Nara Strategy',type:'Passive',desc:'DEF +20%.'}] },
+  { id:'gaara', name:'Gaara', role:'Tank • Sand', faction:'Union', hp:2400000, atk:210000, def:4200, spd:2300, stars:6, skills:[{name:'Sand Tsunami',type:'Active',desc:'AoE DMG + Shield.'},{name:'Mother Shield',type:'Passive',desc:'DEF +40%.'},{name:'Sand Coffin',type:'Active',desc:'Stuns 1 enemy.'},{name:'Kazekage',type:'Passive',desc:'Team DEF +10%.'}] },
+  { id:'kakashi', name:'Kakashi', role:'Copy Ninja', faction:'Shippu', hp:1950000, atk:265000, def:2900, spd:2880, stars:6, skills:[{name:'Kamui Raikiri',type:'Active',desc:'350% Piercing DMG.'},{name:'Copy Ninja',type:'Passive',desc:'Crit +18%.'},{name:'Shadow Clone',type:'Active',desc:'210% DMG.'},{name:'Sixth Hokage',type:'Passive',desc:'ATK +25%.'}] },
+  { id:'guy', name:'Might Guy', role:'Taijutsu • Eight Gates', faction:'Shippu', hp:1850000, atk:310000, def:2600, spd:2950, stars:5, skills:[{name:'Night Guy',type:'Active',desc:'500% Single Taijutsu.'},{name:'Eighth Gate',type:'Passive',desc:'ATK +50%.'},{name:'Evening Elephant',type:'Active',desc:'320% DMG.'},{name:'Youth',type:'Passive',desc:'SPD +60.'}] },
+  { id:'temari', name:'Temari', role:'Wind • AoE', faction:'Union', hp:980000, atk:145000, def:1900, spd:2150, stars:5, skills:[{name:'Cast Net Wind',type:'Active',desc:'180% Wind DMG.'},{name:'Sand Wind',type:'Passive',desc:'ATK +20%.'},{name:'Cyclone Scythe',type:'Active',desc:'210% DMG.'},{name:'Tactician',type:'Passive',desc:'SPD +40.'}] },
+  { id:'sakura', name:'Sakura', role:'Support', faction:'Shippu', hp:1120000, atk:132000, def:2100, spd:2100, stars:5, skills:[{name:'Cherry Blossom Impact',type:'Active',desc:'200% DMG + heal.'},{name:'Medical Ninja',type:'Passive',desc:'HP +25%.'},{name:'Chakra Scalpel',type:'Active',desc:'Heals lowest ally.'},{name:'Slug Contract',type:'Passive',desc:'Heal +15%.'}] }
+];
+
+const TAILED_BEASTS = [
+  { id:'kurama', name:'Nine-Tails Kurama', art:'🦊', plus:19, hp:115655, atk:13304, skill:'Tailed Beast Ball+9: Deals 34902 True DMG to 3 enemies + 26% Stun.' },
+  { id:'shukaku', name:'One-Tail Shukaku', art:'🦝', plus:12, hp:64200, atk:8100, skill:'Wind Sand Bullet: 22000 True DMG + SPD Down.' },
+  { id:'songoku', name:'Four-Tails Son Goku', art:'🦍', plus:10, hp:58000, atk:7900, skill:'Lava Release: Burns 3 random enemies.' },
+  { id:'saiken', name:'Six-Tails Saiken', art:'🫧', plus:8, hp:52000, atk:6800, skill:'Corrosive Mist: Lowers enemy DEF 18%.' },
+  { id:'gyuki', name:'Eight-Tails Gyuki', art:'🐙', plus:19, hp:98000, atk:11200, skill:'Ink Vortex: 32955 True DMG to 3 enemies.' }
+];
+
+const TOP_EVENTS = [
+  { name:'Guild War', icon:'🚩', dot:true, fn:()=>switchScreen('war') },
+  { name:'Cross Server', icon:'🌐', dot:false, fn:()=>switchScreen('war') },
+  { name:'Hero Ranking', icon:'🏆', dot:true, fn:()=>openModal('🏆 S1 Hero Ranking','<div class=quest-row><b>1. 👑 Kasper [Admin]</b><span>8.71M</span></div><div class=quest-row><b>2. Shisui007</b><span>6.42M</span></div>') },
+  { name:'Title', icon:'🎖️', dot:false, fn:()=>openEventModal('Titles','Active Title: Server 1 Overlord (+10% ATK)') },
+  { name:'Seal', icon:'✡️', dot:false, fn:()=>openEventModal('Ninja Seal','Unlock Forbidden Scroll Seals!') },
+  { name:'Benefit', icon:'🎁', dot:true, fn:()=>openBenefitModal('topup') },
+  { name:'Privilege', icon:'👑', dot:false, fn:()=>openBenefitModal('vip') },
+  { name:"Mask's Gift", icon:'🎭', dot:true, fn:()=>openEventModal("Mask's Gift",'Claim free daily shinobi gifts!') },
+  { name:'Monthly Pass', icon:'📅', dot:false, fn:()=>openBenefitModal('privilege') },
+  { name:'Weekly Pass', icon:'🗓️', dot:false, fn:()=>openBenefitModal('topup') },
+  { name:'First Gift', icon:'🎀', dot:true, fn:()=>openEventModal('First Gift','Claim 5★ Uchiha Madara starter gift!') },
+  { name:'Exclusive', icon:'🌟', dot:true, fn:()=>openBenefitModal('daily') },
+  { name:'Dark Bounty', icon:'📜', dot:false, fn:()=>openQuestModal() },
+  { name:'Rank', icon:'📊', dot:false, fn:()=>switchScreen('war') }
+];
+
+const DEFAULT_STATE = {
+  server:'S1 • Konoha [ADMIN]',
+  player:{ name:'Kasper', level:198, vip:5, gold:2710000, gems:7762, scrolls:607, kinjutsuScrolls:25, kinjutsuPts:8729, kinjutsuEmblems:37, wishCoins:12, soulCoins:1650, pointCoins:54684, skillCoins:9145, pills:9821, stage:616, pity:136, floorRoad:788, floorPaths:312, attempts:2 },
+  ninjas:[
+    {uid:1,tid:'madara',level:370,stars:10,adv:9},{uid:2,tid:'sasuke',level:350,stars:9,adv:9},{uid:3,tid:'naruto',level:340,stars:9,adv:9},
+    {uid:4,tid:'tsunade',level:310,stars:9,adv:8},{uid:5,tid:'obito',level:310,stars:9,adv:8},{uid:6,tid:'minato',level:280,stars:8,adv:7},
+    {uid:7,tid:'pain',level:255,stars:9,adv:7},{uid:8,tid:'itachi',level:255,stars:8,adv:7},{uid:9,tid:'hashirama',level:255,stars:8,adv:7},
+    {uid:10,tid:'jiraiya',level:205,stars:6,adv:6},{uid:11,tid:'tobirama',level:205,stars:6,adv:6},{uid:12,tid:'shikamaru',level:205,stars:5,adv:5},
+    {uid:13,tid:'gaara',level:205,stars:6,adv:6},{uid:14,tid:'kakashi',level:205,stars:6,adv:6},{uid:15,tid:'temari',level:145,stars:5,adv:4}
+  ],
+  lineup:{ formation:'Dragon Formation', beast:'kurama', slots:[5,null,4,2,null,3,1,null,null] },
+  souls:{ Rogue:37, Union:25, Shippu:30, Kage:28, Awakened:22, Super:32 },
+  activeBeast:'kurama',
+  guild:{ name:'Uchiha Tomb', leader:'Shisui007', level:16, exp:30330, maxExp:63480, members:19, maxMembers:23, announcement:'One For All And All For One', donatePts:1050 },
+  bag:[
+    {id:'reinc_scr',name:'Reincarnation Scripture',cat:'item',icon:'🪙',qty:18,use:false,desc:"Extremely rare space-time treasure used for ninja's designated replacement and advanced rollback."},
+    {id:'wish_coin',name:'Wish Coin',cat:'item',icon:'🏅',qty:12,use:true,desc:'Use in Lucky Treasure or claim +300 Gems.'},
+    {id:'mag_core',name:'Magatama Core',cat:'special',icon:'🔥',qty:208,use:false,desc:'Ascend & Star-Up ninjas.'},
+    {id:'opt_chest',name:'Optional Box',cat:'item',icon:'🎁',qty:8,use:true,desc:'+500,000 Gold'},
+    {id:'adv_scroll',name:'Adv. Scroll',cat:'summons',icon:'📜',qty:10,use:true,desc:'+10 Recruit Scrolls'},
+    {id:'shard_5',name:'5★ Ninja Shard',cat:'shard',icon:'🧩',qty:80,use:true,desc:'50 Shards = Random 5★ Ninja'}
+  ],
+  quests:[
+    {id:1,title:'Theft of Pills',stars:5,reward:'44 Pills',done:false},
+    {id:2,title:'Secret of Senjutsu',stars:4,reward:'11 Scrolls',done:false},
+    {id:3,title:'Hunt down the wicked',stars:5,reward:'120 Gems',done:false},
+    {id:4,title:'Escort Important Person',stars:3,reward:'150K Gold',done:false}
+  ],
+  chat:[{user:'Shisui007',msg:'Welcome to Server 1!'},{user:'System',msg:'👑 Admin Kasper logged in.'}],
+  seekingRecords:['Kasper got 3-star Kage Blade','Kasper got 5-star Awakening Shard','Shisui007 got 5-star Awakened Shard'],
+  idleGold:851000, idlePills:49, luckyLuck:520, luckySuper:false, wheelAngle:0, nextUid:40
+};
+
+let state = JSON.parse(localStorage.getItem('shinobi_dawn_v5_s1')) || structuredClone(DEFAULT_STATE);
+let ninjaHubTab='roster', factionFilter='ALL', selectedUid=1, altarMode='synthesize', altarSel=new Set();
+let bagFilter='all', kinjutsuFaction='Kage & Awakened', shopTab='item', shopPointSub='Test';
+let benefitTab='topup', selectedVipView=5, towerTab='road';
+
+function save(){ localStorage.setItem('shinobi_dawn_v5_s1', JSON.stringify(state)); renderHUD(); }
+function fmtNum(n){ if(n>=1e6)return(n/1e6).toFixed(2)+'M'; if(n>=1e4)return(n/1e3).toFixed(1)+'K'; return n.toLocaleString('en-US'); }
+function calcCP(){ let cp=state.player.vip*160000+state.player.level*7000; state.ninjas.forEach(n=>{const t=TEMPLATES.find(x=>x.id===n.tid); if(t)cp+=Math.round((t.atk*(n.level/240))+n.stars*50000);}); return cp; }
+
+function initLogin(){
+  document.getElementById('splash-portraits').innerHTML=['sasuke','kakashi','naruto','sakura','madara'].map((id,i)=>`<div style="border-radius:10px;overflow:hidden;border:2px solid var(--gold);transform:translateY(${i===2?'-10px':'0'});">${animePortrait(id,i===2?64:50)}</div>`).join('');
+  document.getElementById('login-srv-label').textContent=state.server;
+}
+function openServerSelect(){
+  openModal('🌐 Select Server', ['S1 • Konoha [ADMIN]','S2 • Hidden Sand','S3 • Akatsuki','S147 • Global'].map(s=>`<div class="quest-row" style="cursor:pointer;" onclick="state.server='${s}';document.getElementById('login-srv-label').textContent='${s}';save();closeModal();"><b>🟢 ${s}</b><span>${s.includes('S1')?'👑 Admin':'Player'}</span></div>`).join(''));
+}
+function enterGame(){
+  const l=document.getElementById('loading-overlay'); l.classList.add('show');
+  setTimeout(()=>{ l.classList.remove('show'); document.getElementById('login-screen').classList.add('hidden'); toast('Welcome to '+state.server+'!'); }, 600);
+}
+
+function renderHUD(){
+  document.getElementById('hud-avatar').innerHTML=animePortrait('pain',40)+`<div class="lvl-tag">${state.player.level}</div>`;
+  document.getElementById('hud-name').textContent=state.player.name;
+  document.getElementById('hud-server').textContent=state.server;
+  document.getElementById('hud-vip').textContent=state.player.vip;
+  document.getElementById('hud-gold').textContent=fmtNum(state.player.gold);
+  document.getElementById('hud-gems').textContent=fmtNum(state.player.gems);
+  document.getElementById('hud-cp').textContent=fmtNum(calcCP());
+  document.getElementById('stage-num').textContent=state.player.stage;
+  document.getElementById('idle-gold-preview').textContent=fmtNum(state.idleGold);
+  document.getElementById('idle-pills-preview').textContent=state.idlePills;
+  document.getElementById('quest-count').textContent=state.quests.filter(q=>!q.done).length;
+}
+function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'),2200); }
+
+function switchScreen(name, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name)?.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active'); else document.querySelector(`.nav-btn[data-screen="${name}"]`)?.classList.add('active');
+  ({ninja:renderNinjaHub, detail:renderDetail, lineup:renderLineup, bag:renderBag, guild:renderGuild, beast:renderBeast, workshop:renderWorkshop, altar:renderAltar, recruit:renderRecruit, kinjutsu:renderKinjutsu, shop:renderShop, lucky:renderLucky, tower:renderTower, war:renderWar, benefit:renderBenefit})[name]?.();
+}
+function openBenefitModal(tab){ benefitTab=tab; switchScreen('benefit'); }
+
+function initKonoha(){
+  document.getElementById('events-top').innerHTML=TOP_EVENTS.map((ev,i)=>`<div class="ev-btn" onclick="TOP_EVENTS[${i}].fn()"><div class="ev-circle">${ev.icon}${ev.dot?'<div class="ev-dot"></div>':''}</div><div class="ev-lbl">${ev.name}</div></div>`).join('');
+  const bldgs=[
+    {name:'Sage Regions Trial',icon:'🐸',left:30,top:'38%',act:()=>switchScreen('tower')},
+    {name:'Road To Ninja',icon:'🌀',left:165,top:'50%',act:()=>switchScreen('tower')},
+    {name:'Collect',icon:'📦',left:45,top:'63%',act:()=>openIdleModal()},
+    {name:'Mystic Merchant',icon:'🏮',left:315,top:'57%',act:()=>switchScreen('shop')},
+    {name:'Great Ninja War',icon:'⚔️',left:455,top:'35%',act:()=>switchScreen('war')},
+    {name:'Arena',icon:'🏟️',left:495,top:'57%',act:()=>switchScreen('war')},
+    {name:'Shop',icon:'🏪',left:615,top:'68%',act:()=>switchScreen('shop')},
+    {name:'Kinjutsu Recruit',icon:'🔮',left:730,top:'38%',act:()=>switchScreen('kinjutsu')},
+    {name:'Recruit Ninja',icon:'📜',left:775,top:'57%',act:()=>switchScreen('recruit')},
+    {name:'Ninja Altar',icon:'⛩️',left:950,top:'43%',act:()=>switchScreen('altar')},
+    {name:'Workshop',icon:'⚒️',left:1090,top:'59%',act:()=>switchScreen('workshop')},
+    {name:'Ninja Resonance',icon:'⚡',left:1240,top:'45%',act:()=>openEventModal('Ninja Resonance','All deployed shinobi level-synced!')},
+    {name:'Lucky Treasure',icon:'🎡',left:1375,top:'61%',act:()=>switchScreen('lucky')}
+  ];
+  const map=document.getElementById('konoha-map');
+  bldgs.forEach(b=>{const el=document.createElement('div');el.className='bldg';el.style.left=b.left+'px';el.style.top=b.top;el.style.width='122px';el.style.height='98px';el.innerHTML=`<div class="bldg-ico">${b.icon}</div><div class="bldg-name">${b.name}</div>`;el.onclick=b.act;map.appendChild(el);});
+  document.getElementById('stage-runners').innerHTML=['naruto','sasuke','sakura','kakashi'].map(id=>`<div class="runner" style="border-radius:50%;overflow:hidden;border:2px solid var(--gold);">${animePortrait(id,46)}</div>`).join('');
+}
+
+/* BENEFIT / VIP 0-10 / PRIVILEGE SHOP / DAILY PACK */
+function renderBenefit(){
+  const vipData={
+    0:{req:0,perks:['Arena Purchase Attempt: 3','Quick Training Attempt: 3','Road to Ninja Purchase Attempt: 3','Mystic Merchant Refresh Attempt: 100'],pack:'238 💎'},
+    1:{req:60,perks:['Unlock 2x battle speed in advance','Character Idle EXP +10%','Copper Coin Idle Income +10%','Chakra Idle Income +10%'],pack:'888 💎'},
+    2:{req:300,perks:['80% off Kinjutsu Ninja Scrolls in Item Shop','Unlock Lucky Treasure draw x15','Character Idle EXP +15%','Ninja Bag Slot +60'],pack:'2880 💎'},
+    3:{req:1000,perks:['Unlock Ninja Point Recruit','Character Idle EXP +20%','Max Offline Idle Length +4h','Golden Touch Extra Copper +40%','Ninja Bag Slot +90'],pack:'4288 💎'},
+    4:{req:2000,perks:['Activate exclusive avatar frame','Character Idle EXP +30%','Max Offline Idle Length +5h','Golden Touch +60%','Ninja Bag Slot +120'],pack:'8888 💎'},
+    5:{req:5000,perks:['Activate exclusive avatar frame','Unlock Kinjutsu Talisman Recruit','Idle EXP/Copper/Chakra +40%','Max Offline +6h','Bag Slot +150 • Daily Dungeon +3'],pack:'10880 💎'},
+    6:{req:10000,perks:['Idle EXP/Copper/Chakra +50%','Max Offline +8h','Bag Slot +180 • Daily Dungeon +3'],pack:'15880 💎'},
+    7:{req:15000,perks:['Activate exclusive avatar','Idle EXP/Copper/Chakra +60%','Max Offline +10h','Bag Slot +210 • Daily Dungeon +4'],pack:'4188 💎'},
+    8:{req:20000,perks:['Idle EXP/Copper/Chakra +70%','Max Offline +12h','Golden Touch +140%','Bag Slot +240 • Daily Dungeon +4'],pack:'4688 💎'},
+    9:{req:30000,perks:['Idle EXP/Copper/Chakra +80%','Max Offline +14h','Golden Touch +160%','Bag Slot +270 • Daily Dungeon +5'],pack:'4888 💎'},
+    10:{req:50000,perks:['Activate exclusive avatar frame','Idle EXP/Copper/Chakra +90%','Max Offline +16h','Bag Slot +300 • Daily Dungeon +5'],pack:'6888 💎'}
+  };
+  let body='';
+  if(benefitTab==='vip'){
+    const d=vipData[selectedVipView];
+    body=`<div style="display:flex;flex:1;overflow:hidden;background:var(--parchment);color:var(--ink);">
+      <div style="width:76px;background:#231814;overflow-y:auto;">${Object.keys(vipData).map(v=>`<button class="sub-tab ${selectedVipView==v?'active':''}" style="width:100%;border-bottom:1px solid #443;" onclick="selectedVipView=${v};renderBenefit();">VIP${v}</button>`).join('')}</div>
+      <div style="flex:1;padding:12px;overflow-y:auto;">
+        <h3 style="margin:0 0 6px;color:#9e231b;">VIP${selectedVipView} Privilege</h3>
+        <div style="font-size:11px;color:#7a4e1d;margin-bottom:6px;">Top-up ${d.req} in total to enjoy:</div>
+        <ul style="font-size:12px;padding-left:16px;margin:0 0 10px;line-height:1.5;">${d.perks.map(p=>`<li>${p}</li>`).join('')}</ul>
+        <div class="quest-row"><b>Privilege Pack</b><span>${d.pack}</span></div>
+        <button class="btn-game btn-orange" style="width:100%;" onclick="state.player.vip=${selectedVipView};state.player.gems+=1000;save();toast('👑 Activated VIP ${selectedVipView} (Admin Free)!');">Activate VIP${selectedVipView} (Admin Free)</button>
+      </div>
+    </div>`;
+  } else if(benefitTab==='privilege'){
+    body=`<div style="padding:12px;background:var(--parchment);color:var(--ink);flex:1;overflow-y:auto;">
+      <div class="quest-row"><div><b>📜 Glory Monthly Pass</b><br><small>Claim 150 💎 every day (30 days)</small></div><button class="btn-game btn-orange" style="flex:none;" onclick="state.player.gems+=150;save();toast('+150 Gems claimed!');">Claim 150 💎</button></div>
+      <div class="quest-row"><div><b>👑 Supreme Monthly Pass</b><br><small>Claim 300 💎 every day + VIP Bonus</small></div><button class="btn-game btn-red" style="flex:none;" onclick="state.player.gems+=300;save();toast('+300 Gems claimed!');">Claim 300 💎</button></div>
+    </div>`;
+  } else if(benefitTab==='daily'){
+    body=`<div style="padding:12px;background:var(--parchment);color:var(--ink);flex:1;overflow-y:auto;">
+      <div class="quest-row"><b>🎁 Free Daily Pack</b><button class="btn-game btn-green" style="flex:none;" onclick="state.player.gems+=200;state.player.scrolls+=5;save();toast('Free Daily Pack claimed!');">Claim Free</button></div>
+      <div class="quest-row"><div><b>$0.99 Pack (Admin Free)</b><br><small>120 💎 + 250K 🪙</small></div><button class="btn-game btn-orange" style="flex:none;" onclick="state.player.gems+=120;state.player.gold+=250000;save();toast('Claimed!');">Claim</button></div>
+      <div class="quest-row"><div><b>$7.99 Pack (Admin Free)</b><br><small>500 💎 + 10 Scrolls + 1000 Pills</small></div><button class="btn-game btn-red" style="flex:none;" onclick="state.player.gems+=500;state.player.scrolls+=10;state.player.pills+=1000;save();toast('Claimed!');">Claim</button></div>
+      <button class="btn-game btn-purple" style="width:100%;" onclick="shopTab='ninsoul';switchScreen('shop');">Open Soul Shop</button>
+    </div>`;
+  } else {
+    body=`<div style="padding:12px;background:var(--parchment);color:var(--ink);flex:1;overflow-y:auto;">
+      <div style="font-weight:900;color:#8e241b;margin-bottom:8px;">Essential Adventure Pack</div>
+      <div class="quest-row"><div><b>🌀 Summoning</b><br><small>300 💎 + 20 Adv Scrolls</small></div><button class="btn-game btn-green" style="flex:none;" onclick="state.player.gems+=300;state.player.scrolls+=20;save();toast('Claimed!');">Admin Free</button></div>
+      <div class="quest-row"><div><b>🔮 Kinjutsu Recruit</b><br><small>680 💎 + Kinjutsu Scroll daily</small></div><button class="btn-game btn-orange" style="flex:none;" onclick="state.player.gems+=680;state.player.kinjutsuScrolls+=7;save();toast('Claimed!');">Admin Free</button></div>
+      <div class="quest-row"><div><b>⚡ Quick Combat</b><br><small>680 💎 + 20 Scrolls + 2000 Pills</small></div><button class="btn-game btn-blue" style="flex:none;" onclick="state.player.gems+=680;state.player.pills+=2000;save();toast('Claimed!');">Admin Free</button></div>
+      <div class="quest-row"><div><b>💎 6480 Gold Ingots</b><br><small>Top-Up Bundle</small></div><button class="btn-game btn-red" style="flex:none;" onclick="state.player.gems+=6480;save();toast('+6480 Gems!');">Admin +6480 💎</button></div>
+    </div>`;
+  }
+  document.getElementById('screen-benefit').innerHTML=`<div class="sub-tabs">${['topup','vip','daily','privilege'].map(t=>`<button class="sub-tab ${benefitTab===t?'active':''}" onclick="benefitTab='${t}';renderBenefit();">${t.toUpperCase()}</button>`).join('')}<button class="btn-game btn-red" style="flex:none;margin:4px;padding:4px 8px;" onclick="switchScreen('konoha')">Back</button></div>${body}`;
+}
+
+/* FULL 5-TAB KONOHA SHOP FROM VIDEO */
+function renderShop(){
+  const items={
+    item:[
+      {n:'Accessory Point x10',i:svgIcon('kunai',26),c:248,curr:'gems'},{n:'Arena Plate x10',i:svgIcon('shuriken',26),c:14,curr:'gems'},
+      {n:'5-Star Shard',i:'🧩',c:30,curr:'gems'},{n:'Kinjutsu Conv. Pt x5',i:svgIcon('pill',26),c:135,curr:'gems'},
+      {n:'Ascension Pill x20',i:svgIcon('pill',26),c:20,curr:'gems'},{n:'Adv. Ninja Scroll',i:svgIcon('scroll',26),c:24,curr:'gems'},
+      {n:'Kinjutsu Scroll',i:svgIcon('kinjutsu',26),c:288,curr:'gems'},{n:'Magatama Essence x1000',i:svgIcon('magatama',26),c:768,curr:'gems'}
+    ],
+    ninja:[
+      {n:'Jiraiya [Sage] 50 Shards',i:animePortrait('jiraiya',32),c:6000,curr:'soulCoins',tid:'jiraiya'},
+      {n:'Uchiha Madara 50 Shards',i:animePortrait('madara',32),c:6000,curr:'soulCoins',tid:'madara'},
+      {n:'Naruto 50 Shards',i:animePortrait('naruto',32),c:5000,curr:'soulCoins',tid:'naruto'},
+      {n:'Might Guy 50 Shards',i:animePortrait('guy',32),c:5000,curr:'soulCoins',tid:'guy'}
+    ],
+    point:[
+      {n:`[${shopPointSub}] Madara 50 Shards`,i:animePortrait('madara',32),c:52800,curr:'pointCoins',tid:'madara'},
+      {n:`[${shopPointSub}] Naruto 50 Shards`,i:animePortrait('naruto',32),c:43200,curr:'pointCoins',tid:'naruto'},
+      {n:`[${shopPointSub}] Kakashi 50 Shards`,i:animePortrait('kakashi',32),c:15360,curr:'pointCoins',tid:'kakashi'},
+      {n:`[${shopPointSub}] Scroll Manual`,i:svgIcon('scroll',26),c:2500,curr:'pointCoins'}
+    ],
+    skill:[
+      {n:'Taunt Scroll',i:svgIcon('scroll',26),c:2400,curr:'skillCoins'},{n:'Crit Pursuit Scroll',i:svgIcon('scroll',26),c:2400,curr:'skillCoins'},
+      {n:'Rampage Scroll',i:svgIcon('kinjutsu',26),c:2640,curr:'skillCoins'},{n:'M.Combo Scroll',i:svgIcon('kinjutsu',26),c:2880,curr:'skillCoins'},
+      {n:'Powerstrike Scroll',i:svgIcon('scroll',26),c:1920,curr:'skillCoins'},{n:'Dormant Scroll',i:svgIcon('scroll',26),c:1920,curr:'skillCoins'}
+    ],
+    ninsoul:[
+      {n:'5★ Excellent Ninja Shard',i:'🧩',c:60,curr:'wishCoins'},
+      {n:'Uchiha Madara 50 Shards',i:animePortrait('madara',32),c:60,curr:'wishCoins',tid:'madara'},
+      {n:'Naruto 50 Shards',i:animePortrait('naruto',32),c:50,curr:'wishCoins',tid:'naruto'},
+      {n:'Veteran Magatama',i:svgIcon('magatama',26),c:98,curr:'wishCoins'}
+    ]
+  };
+  const list=items[shopTab];
+  document.getElementById('screen-shop').innerHTML=`
+    <div class="sub-tabs">${['item','ninja','point','skill','ninsoul'].map(t=>`<button class="sub-tab ${shopTab===t?'active':''}" onclick="shopTab='${t}';renderShop();">${t.toUpperCase()}</button>`).join('')}<button class="btn-game btn-red" style="flex:none;margin:4px;padding:4px 8px;" onclick="switchScreen('konoha')">Back</button></div>
+    ${shopTab==='point'?`<div class="elem-bar">${['Test','Arena','Guild','Treasure','Rank'].map(p=>`<button class="elem-btn ${shopPointSub===p?'active':''}" onclick="shopPointSub='${p}';renderShop();">${p}</button>`).join('')}</div>`:''}
+    <div class="shop-grid">${list.map((it,i)=>`<div class="shop-card"><div style="display:flex;align-items:center;gap:6px;"><div>${it.i}</div><div style="font-size:10.5px;font-weight:800;">${it.n}</div></div><button class="btn-game btn-orange" style="padding:6px;" onclick="buyShop('${shopTab}',${i},'${it.tid||''}')">Buy (${fmtNum(it.c)})</button></div>`).join('')}</div>
+  `;
+}
+function buyShop(tab, idx, tid){
+  if(tid){ state.ninjas.push({uid:state.nextUid++,tid,level:1,stars:5,adv:1}); save(); toast('Unlocked 5★ '+tid.toUpperCase()+'!'); }
+  else toast('Purchased from '+tab.toUpperCase()+' Shop!');
+}
+
+/* LUCKY TREASURE (LUCKY SEEKING & SUPER SEEKING + RECORDS) */
+function renderLucky(){
+  document.getElementById('screen-lucky').innerHTML=`
+    <div class="dark-arena" style="text-align:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <button class="mini-chip" onclick="switchScreen('konoha')">⬅️ Back</button>
+        <div style="font-weight:900;color:var(--gold);">Luck: ${state.luckyLuck}/1000</div>
+        <button class="mini-chip" onclick="shopTab='point';shopPointSub='Treasure';switchScreen('shop')">🏪 Shop</button>
+      </div>
+      <div class="sub-tabs" style="border-radius:8px;margin-top:6px;">
+        <button class="sub-tab ${!state.luckySuper?'active':''}" onclick="state.luckySuper=false;renderLucky();">Lucky Seeking</button>
+        <button class="sub-tab ${state.luckySuper?'active':''}" onclick="state.luckySuper=true;renderLucky();">Super Seeking</button>
+      </div>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">🔻</div>
+        <div class="wheel-disk" id="lucky-wheel" style="transform:rotate(${state.wheelAngle}deg);"><div class="wheel-hub">Wish<br>x${state.player.wishCoins}</div></div>
+      </div>
+      <div style="background:rgba(0,0,0,0.6);border:1px solid var(--gold);border-radius:8px;padding:6px;font-size:10px;text-align:left;max-height:60px;overflow-y:auto;">
+        ${state.seekingRecords.slice(-3).map(r=>`<div>• ${r}</div>`).join('')}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+        <button class="btn-game btn-orange" onclick="spinWheel(1)">Seek x1 (1 🏅)</button>
+        <button class="btn-game btn-red" onclick="spinWheel(${state.luckySuper?10:15})">Seek x${state.luckySuper?10:15}</button>
+      </div>
+    </div>
+  `;
+}
+function spinWheel(times){
+  if(state.player.wishCoins<1) return toast('Need Wish Coins! Use Admin S1 👑');
+  state.player.wishCoins=Math.max(0,state.player.wishCoins-Math.min(times,state.player.wishCoins));
+  state.luckyLuck=(state.luckyLuck+times*10)%1000;
+  state.wheelAngle+=720+Math.floor(Math.random()*360);
+  document.getElementById('lucky-wheel').style.transform=`rotate(${state.wheelAngle}deg)`;
+  setTimeout(()=>{
+    state.player.gems+=times*80; state.player.gold+=times*25000;
+    state.seekingRecords.push(`${state.player.name} won +${times*80} Gems & 5-star Shard!`);
+    save(); toast(`🎡 Won +${times*80} Gems!`); renderLucky();
+  }, 1000);
+}
+
+/* ROAD TO NINJA & THE SIX PATHS (WITH 3-STAR CONDITIONS + TEAM MODAL) */
+function renderTower(){
+  const f=towerTab==='road'?state.player.floorRoad:state.player.floorPaths;
+  document.getElementById('screen-tower').innerHTML=`
+    <div class="dark-arena">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-size:16px;font-weight:900;color:var(--gold);">${towerTab==='road'?'🌀 Road To Ninja':'☯️ The Six Paths'}</div>
+        <div style="font-size:11px;">Attempts left: <b>${state.player.attempts}/2</b></div>
+      </div>
+      <div style="margin:8px 0;">
+        ${[f+1,f,f-1].map((fl,i)=>`
+          <div class="tower-floor">
+            <div>
+              <div style="font-weight:900;color:var(--gold);">F ${fl} ${i===2?'<span style="color:#48c958;">(Cleared ★★★)</span>':''}</div>
+              <div style="font-size:10px;color:#ccc;">Rec. CP: ${fmtNum(calcCP()*0.9)}</div>
+            </div>
+            <button class="btn-game ${i===2?'btn-blue':'btn-orange'}" style="flex:none;padding:6px 12px;" onclick="${i===2?`state.player.gold+=100000;save();toast('Swept F${fl}: +100K Gold!');`:`openTowerStage(${fl})`}">${i===2?'20 Sweep':'Challenge'}</button>
+          </div>
+        `).join('')}
+      </div>
+      <div class="sub-tabs" style="border-radius:8px;">
+        <button class="sub-tab ${towerTab==='road'?'active':''}" onclick="towerTab='road';renderTower();">Road To Ninja</button>
+        <button class="sub-tab ${towerTab==='paths'?'active':''}" onclick="towerTab='paths';renderTower();">The Six Paths</button>
+      </div>
+    </div>
+  `;
+}
+function openTowerStage(fl){
+  openModal(`F${fl} Challenge Conditions`, `
+    <div class="quest-row"><span>⭐ Victory</span><span>✓</span></div>
+    <div class="quest-row"><span>⭐ Deploy at least 1 Rogue ninja</span><span>✓</span></div>
+    <div class="quest-row"><span>⭐ Finish battle within 6 turns</span><span>✓</span></div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <button class="btn-game btn-blue" onclick="closeModal();switchScreen('lineup');">Edit Team</button>
+      <button class="btn-game btn-orange" onclick="closeModal();startLiveBattle('Floor '+${fl});">Start Battle</button>
+    </div>
+  `);
+}
+
+/* REMAINING SCREENS (KINJUTSU, NINJA HUB, DETAIL, LINEUP, BEAST, GUILD, WORKSHOP, WAR, RECRUIT, ALTAR, BAG, BATTLE) */
+function renderKinjutsu(){
+  document.getElementById('screen-kinjutsu').innerHTML=`<div class="dark-arena" style="background:radial-gradient(circle at 50% 35%,#164d7a 0%,#0a1424 100%);text-align:center;">
+    <div style="display:flex;justify-content:space-between;font-size:11px;"><span>🔮 ${state.player.kinjutsuScrolls} • 🌀 ${state.player.kinjutsuPts}</span><button class="mini-chip" onclick="toast('Emblems: '+state.player.kinjutsuEmblems)">🏪 Kinjutsu Shop</button></div>
+    <div class="chakra-aura" style="border-radius:50%;overflow:hidden;border:3px solid #7ce8ff;margin:8px auto;">${animePortrait('hashirama',96)}</div>
+    <div style="font-weight:900;color:#9be3ff;">Kinjutsu Recruit • ${kinjutsuFaction}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0;">${['Shippu','Rogue','Union','Kage & Awakened'].map(f=>`<div style="background:${kinjutsuFaction===f?'#2a5b88':'rgba(0,0,0,0.6)'};border:1.5px solid ${kinjutsuFaction===f?'var(--gold)':'#555'};border-radius:8px;padding:7px 2px;font-size:9.5px;font-weight:800;cursor:pointer;" onclick="kinjutsuFaction='${f}';renderKinjutsu();">${f}</div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn-game btn-orange" onclick="doKinjutsu(1)">x1 Recruit</button><button class="btn-game btn-red" onclick="doKinjutsu(10)">x10 Recruit</button></div>
+    <button class="btn-game btn-blue" style="flex:none;margin-top:8px;" onclick="switchScreen('konoha')">⬅️ Back</button>
+  </div>`;
+}
+function doKinjutsu(t){ if(state.player.kinjutsuScrolls<t)return toast('Need Kinjutsu Scrolls!'); state.player.kinjutsuScrolls-=t; const p=TEMPLATES[Math.floor(Math.random()*TEMPLATES.length)]; state.ninjas.push({uid:state.nextUid++,tid:p.id,level:1,stars:5,adv:1}); save(); renderKinjutsu(); openModal('🎉 Congrats on getting', `<div style="text-align:center;">${animePortrait(p.id,60)}<br><b>${p.name} (5★)</b></div>`); }
+
+function setNinjaHubTab(tab,btn){ ninjaHubTab=tab; document.querySelectorAll('#screen-ninja .sub-tab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderNinjaHub(); }
+function renderNinjaHub(){
+  const box=document.getElementById('ninja-hub-body');
+  if(ninjaHubTab==='roster'||ninjaHubTab==='gallery'){
+    const list=ninjaHubTab==='roster'?state.ninjas.filter(n=>factionFilter==='ALL'||TEMPLATES.find(t=>t.id===n.tid).faction===factionFilter):TEMPLATES.filter(t=>factionFilter==='ALL'||t.faction===factionFilter).map((t,i)=>({uid:'g'+i,tid:t.id,level:255,stars:t.stars}));
+    box.innerHTML=`<div class="elem-bar">${['ALL','Union','Shippu','Rogue','Kage','Awakened','Super'].map(f=>`<button class="elem-btn ${factionFilter===f?'active':''}" onclick="factionFilter='${f}';renderNinjaHub();">${f==='ALL'?'ALL':FACTIONS[f].icon}</button>`).join('')}</div>
+    <div class="grid-cards">${list.map(n=>{const t=TEMPLATES.find(x=>x.id===n.tid);return`<div class="n-card" onclick="${ninjaHubTab==='roster'?`openNinjaDetail(${n.uid})`:`toast('${t.name}')`}"><div class="n-lvl">${n.level}</div><div class="n-elem">${FACTIONS[t.faction].icon}</div><div class="n-portrait">${animePortrait(t.id,56)}</div><div class="n-name">${t.name}</div><div class="n-stars">${'★'.repeat(Math.min(n.stars,7))}</div></div>`;}).join('')}</div>`;
+  } else if(ninjaHubTab==='summons'){
+    box.innerHTML=`<div class="dark-arena" style="text-align:center;"><h3 style="color:var(--gold);">🐸 Animal Summoning</h3><div class="quest-row"><b>🐸 Gamabunta</b><span>4★</span></div><div class="quest-row"><b>🦈 Shark</b><span>3★</span></div><button class="btn-game btn-orange" style="flex:none;" onclick="toast('Animal Summoned!')">Summon x10</button></div>`;
+  } else {
+    box.innerHTML=`<div class="dark-arena"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${Object.keys(state.souls).map(f=>`<div style="background:rgba(0,0,0,0.65);border:1.5px solid ${FACTIONS[f].color};border-radius:10px;padding:10px;text-align:center;"><div>${FACTIONS[f].icon} <b>${f} Soul Lv.${state.souls[f]}</b></div><button class="btn-game btn-blue" style="margin-top:6px;padding:5px;" onclick="state.souls['${f}']++;save();renderNinjaHub();">Level Up</button></div>`).join('')}</div></div>`;
+  }
+}
+
+function openNinjaDetail(uid){ selectedUid=uid; switchScreen('detail'); }
+function renderDetail(){
+  const n=state.ninjas.find(x=>x.uid===selectedUid)||state.ninjas[0], t=TEMPLATES.find(x=>x.id===n.tid), mult=n.level/370;
+  document.getElementById('screen-detail').innerHTML=`<div class="detail-hero">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><button class="mini-chip" onclick="switchScreen('ninja')">⬅️ Back</button><div style="font-weight:900;color:var(--gold);">${t.name}</div><div style="font-size:10px;color:#f5d887;">${t.role}</div></div>
+    <div class="detail-top-grid"><div class="gear-col"><div class="gear-slot">${svgIcon('kunai',22)}<span>Wep</span></div><div class="gear-slot">🦺<span>Arm</span></div></div>
+    <div style="text-align:center;"><div style="display:inline-block;border-radius:12px;overflow:hidden;border:2px solid var(--gold);">${animePortrait(t.id,82)}</div><div style="font-size:11px;color:#ffd966;font-weight:800;">Lv.${n.level} • ${'★'.repeat(Math.min(n.stars,10))}</div></div>
+    <div class="gear-col"><div class="gear-slot">🪖<span>Hat</span></div><div class="gear-slot">👢<span>Boot</span></div></div></div>
+    <div class="skill-row">${t.skills.map((s,i)=>`<div class="skill-ico" onclick="openModal('${s.name}','<p><b>${s.type}</b></p><p>${s.desc}</p>')">${['🌀','👁️','🗡️','🔥'][i]}<small>${s.name}</small></div>`).join('')}</div>
+  </div>
+  <div style="background:var(--parchment);color:var(--ink);padding:12px;flex:1;"><div class="quest-row"><b>❤️ HP: ${fmtNum(Math.round(t.hp*mult))}</b><b>⚔️ ATK: ${fmtNum(Math.round(t.atk*mult))}</b></div><div style="display:flex;gap:8px;"><button class="btn-game btn-green" onclick="n.level+=10;save();renderDetail();" style="display:none;"></button><button class="btn-game btn-green" onclick="const x=state.ninjas.find(k=>k.uid===${n.uid});x.level+=10;save();renderDetail();">Level +10</button><button class="btn-game btn-orange" onclick="const x=state.ninjas.find(k=>k.uid===${n.uid});x.stars++;save();renderDetail();">Star-Up ★</button></div></div>`;
+}
+
+function renderLineup(){
+  const tb=TAILED_BEASTS.find(b=>b.id===state.lineup.beast);
+  document.getElementById('screen-lineup').innerHTML=`<div style="background:var(--parchment);color:var(--ink);padding:10px;flex:1;overflow-y:auto;">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px;"><button class="btn-game btn-blue" style="flex:none;" onclick="switchScreen('ninja')">⬅️ Back</button><button class="btn-game btn-purple" style="flex:none;" onclick="openModal('☯️ Faction Counters','<p>🟢 Shippu > 🔴 Union > 🔵 Rogue > 🟡 Kage > 🟢 Shippu<br>🟣 Awakened ↔️ 🟠 Super (+25% DMG, +20% HIT)</p>')">☯️ Counters</button></div>
+    <div class="grid-3x3">${state.lineup.slots.map((uid,idx)=>{const n=state.ninjas.find(x=>x.uid===uid),t=n?TEMPLATES.find(x=>x.id===n.tid):null;return`<div class="slot-cell ${n?'filled':''}" onclick="pickSlot(${idx})">${n?`${animePortrait(t.id,46)}<div style="font-size:9px;font-weight:800;">${t.name}</div>`:'➕'}</div>`;}).join('')}</div>
+    <div class="quest-row" onclick="const i=TAILED_BEASTS.findIndex(x=>x.id===state.lineup.beast);state.lineup.beast=TAILED_BEASTS[(i+1)%TAILED_BEASTS.length].id;save();renderLineup();"><b>🦊 Beast: ${tb.name}</b><span>Tap to Swap</span></div>
+    <button class="btn-game btn-green" style="width:100%;" onclick="const t5=[...state.ninjas].sort((a,b)=>b.level-a.level).slice(0,5);state.lineup.slots=[t5[4]?.uid||null,null,t5[3]?.uid||null,t5[1]?.uid||null,null,t5[2]?.uid||null,t5[0]?.uid||null,null,null];save();renderLineup();toast('Quick Deployed!');">Quick Deploy Top 5</button>
+  </div>`;
+}
+function pickSlot(idx){ openModal('Select Ninja', state.ninjas.map(n=>{const t=TEMPLATES.find(x=>x.id===n.tid);return`<div class="quest-row" onclick="state.lineup.slots=state.lineup.slots.map(s=>s===${n.uid}?null:s);state.lineup.slots[${idx}]=${n.uid};save();closeModal();renderLineup();"><b>${t.name} (Lv.${n.level})</b><span>${'★'.repeat(Math.min(n.stars,6))}</span></div>`;}).join('')); }
+
+function renderBeast(){ const b=TAILED_BEASTS.find(x=>x.id===state.activeBeast)||TAILED_BEASTS[0]; document.getElementById('screen-beast').innerHTML=`<div class="dark-arena" style="text-align:center;"><div><h3 style="color:var(--gold);margin:0;">${b.name} +${b.plus}</h3><div style="font-size:56px;">${b.art}</div><div style="font-size:11px;color:#ffd86b;">HP +${b.hp} • ATK +${b.atk}</div></div><div class="beast-ring">${TAILED_BEASTS.map(x=>`<div class="beast-node ${x.id===state.activeBeast?'active':''}" onclick="state.activeBeast='${x.id}';renderBeast();">${x.art}<br><small>${x.name.split(' ')[1]||x.name}</small></div>`).join('')}</div><div style="background:rgba(0,0,0,0.65);border:1px solid var(--gold);border-radius:8px;padding:8px;font-size:11px;">${b.skill}</div><button class="btn-game btn-green" style="flex:none;margin-top:8px;" onclick="b.plus++;b.hp+=2500;renderBeast();toast('Ascended!')">Ascend +1</button></div>`; }
+function renderGuild(){ const g=state.guild; document.getElementById('screen-guild').innerHTML=`<div class="guild-header"><div><div style="font-size:16px;font-weight:900;color:var(--gold);">${g.name} (Lv.${g.level})</div><div style="font-size:11px;color:#ccc;">Leader: ${g.leader} • ${g.members}/${g.maxMembers}</div></div><div style="font-size:10px;background:rgba(0,0,0,0.5);padding:5px;border-radius:6px;border:1px solid var(--gold);">📢 "${g.announcement}"</div></div><div class="guild-grid"><div class="guild-tile" onclick="openGuildDonate()">🪙<br>Donate</div><div class="guild-tile" onclick="startLiveBattle('Guild Boss')">👹<br>Guild Battle</div><div class="guild-tile" onclick="shopTab='point';shopPointSub='Guild';switchScreen('shop')">🏪<br>Guild Shop</div><div class="guild-tile" onclick="openEventModal('Guild Skill','Upgrade Taijutsu & Ninjutsu!')">🌀<br>Guild Skill</div><div class="guild-tile" onclick="openEventModal('Red Packet','Claim clan Red Packets!')">🧧<br>Red Packet</div><div class="guild-tile" onclick="startLiveBattle('Guild Trial')">⚔️<br>Guild Trial</div></div>`; }
+function openGuildDonate(){ openModal('🪙 Guild Donate', `<div class="quest-row"><b>Copper Coin (20K 🪙)</b><button class="btn-game btn-green" style="flex:none;" onclick="state.player.gold-=20000;state.guild.exp+=100;save();closeModal();renderGuild();toast('+100 EXP!');">Donate</button></div><div class="quest-row"><b>Premium Gold (300 💎)</b><button class="btn-game btn-red" style="flex:none;" onclick="state.player.gems-=300;state.guild.exp+=800;save();closeModal();renderGuild();toast('+800 EXP!');">Donate</button></div>`); }
+function renderWorkshop(){ document.getElementById('screen-workshop').innerHTML=`<div class="dark-arena" style="text-align:center;"><h3 style="color:var(--gold);">⚒️ Workshop Synthesis</h3><div style="display:flex;justify-content:center;gap:14px;">${svgIcon('kunai',44)}${svgIcon('shuriken',44)}${svgIcon('magatama',44)}</div><div style="display:flex;gap:8px;"><button class="btn-game btn-blue" onclick="toast('Synthesized +1 Gear!')">Synthesize</button><button class="btn-game btn-orange" onclick="toast('Quick Synthesized!')">Quick Synthesize</button></div><button class="btn-game btn-red" style="flex:none;" onclick="switchScreen('konoha')">Back</button></div>`; }
+function renderWar(){ document.getElementById('screen-war').innerHTML=`<div class="dark-arena"><h3 style="color:var(--gold);text-align:center;">⚔️ Great Ninja War</h3><button class="btn-game btn-orange" style="flex:none;margin-bottom:8px;" onclick="startLiveBattle('Arena Opponent')">🏆 Rank Arena</button><button class="btn-game btn-blue" style="flex:none;margin-bottom:8px;" onclick="startLiveBattle('Kage Ranked Chunin II')">🥷 Kage Ranked Match</button><button class="btn-game btn-red" style="flex:none;" onclick="switchScreen('konoha')">Back</button></div>`; }
+function renderRecruit(){ document.getElementById('screen-recruit').innerHTML=`<div class="dark-arena" style="text-align:center;"><div style="font-size:11px;">📜 ${state.player.scrolls} • ⚡ Point Recruit: ${state.player.pity}/1000</div><div>${animePortrait('pain',90)}<h3 style="color:var(--gold);">Advanced Recruit</h3></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><button class="btn-game btn-green" onclick="doRecruit(1)">Recruit x1</button><button class="btn-game btn-orange" onclick="doRecruit(10)">Recruit x10</button></div><button class="btn-game btn-red" style="flex:none;margin-top:8px;" onclick="switchScreen('konoha')">Back</button></div>`; }
+function doRecruit(times){ if(state.player.scrolls<times)return toast('Need Scrolls!'); state.player.scrolls-=times; state.player.pity=(state.player.pity+times*10)%1000; const pulled=[]; for(let i=0;i<times;i++){const p=TEMPLATES[Math.floor(Math.random()*TEMPLATES.length)];state.ninjas.push({uid:state.nextUid++,tid:p.id,level:1,stars:5,adv:1});pulled.push(p);} save(); renderRecruit(); openModal(`🎉 Pulled x${times}`,`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">${pulled.map(p=>`<div style="background:#2b1e16;color:#fff;border:1px solid var(--gold);border-radius:8px;padding:4px;text-align:center;">${animePortrait(p.id,42)}<div style="font-size:8px;">${p.name}</div></div>`).join('')}</div>`); }
+function renderAltar(){ document.getElementById('screen-altar').innerHTML=`<div class="sub-tabs">${['synthesize','dismantle','rollback','reincarnation'].map(m=>`<button class="sub-tab ${altarMode===m?'active':''}" onclick="altarMode='${m}';altarSel.clear();renderAltar();">${m}</button>`).join('')}</div><div class="grid-cards">${state.ninjas.map(n=>{const t=TEMPLATES.find(x=>x.id===n.tid);return`<div class="n-card ${altarSel.has(n.uid)?'selected':''}" onclick="if(altarSel.has(${n.uid}))altarSel.delete(${n.uid});else altarSel.add(${n.uid});renderAltar();"><div class="n-lvl">${n.level}</div><div class="n-portrait">${animePortrait(t.id,54)}</div><div class="n-name">${t.name}</div></div>`;}).join('')}</div><div style="display:flex;gap:8px;padding:8px;background:#231914;"><button class="btn-game btn-orange" onclick="toast('Altar executed!');altarSel.clear();renderAltar();">Execute</button><button class="btn-game btn-red" style="flex:none;" onclick="switchScreen('konoha')">Back</button></div>`; }
+function setBagTab(c,b){ bagFilter=c; document.querySelectorAll('#screen-bag .sub-tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderBag(); }
+function renderBag(){ document.getElementById('bag-grid').innerHTML=state.bag.filter(i=>i.qty>0&&(bagFilter==='all'||i.cat===bagFilter)).map(it=>`<div class="bag-item" onclick="useBag('${it.id}')">${it.use?'<div class=use-tag>Use</div>':''}<div style="font-size:26px;margin:6px 0;">${it.icon}</div><div style="font-size:9px;">${it.name}</div><div class="bag-qty">${it.qty}</div></div>`).join(''); }
+function useBag(id){ const it=state.bag.find(x=>x.id===id); if(!it)return; if(!it.use)return openModal(it.name,`<p>${it.desc}</p><p>Owned: <b>${it.qty}</b></p>`); it.qty--; if(id==='opt_chest')state.player.gold+=500000; if(id==='wish_coin')state.player.gems+=300; if(id==='adv_scroll')state.player.scrolls+=10; save(); renderBag(); toast('Used '+it.name+'!'); }
+
+function startLiveBattle(enemyName){
+  const squad=state.lineup.slots.filter(Boolean).map(uid=>state.ninjas.find(n=>n.uid===uid)).filter(Boolean);
+  if(!squad.length)return toast('Deploy ninjas in Lineup!');
+  let allyHp=100, enemyHp=100; const logs=[];
+  squad.slice(0,3).forEach(n=>{const t=TEMPLATES.find(x=>x.id===n.tid);const dmg=Math.floor(18+Math.random()*14);enemyHp=Math.max(0,enemyHp-dmg);logs.push(`<div>${animePortrait(t.id,20)} <b>${t.name}</b> casts <span style="color:#ffd86b;">${t.skills[0].name}</span> → <b>-${dmg}% HP</b></div>`);});
+  enemyHp=Math.max(0,enemyHp-25);
+  logs.push(`<div>🦊 <b>Kurama</b> casts <span style="color:#ff851b;">Tailed Beast Ball</span> → <b>-25% True DMG!</b></div>`);
+  state.player.gold+=150000; state.player.gems+=120; if(enemyName.startsWith('Stage'))state.player.stage++; save();
+  openModal(`⚔️ Battle vs ${enemyName}`, `<div class="battle-arena"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:8px;"><div style="width:45%;"><b>Our Team</b><div class="hp-bar"><div class="hp-fill" style="width:${allyHp}%"></div></div></div><div style="width:45%;"><b>${enemyName}</b><div class="hp-bar"><div class="hp-fill enemy" style="width:${enemyHp}%"></div></div></div></div><div style="font-size:11px;line-height:1.6;">${logs.join('')}</div><div style="text-align:center;color:#8ef58e;font-weight:900;margin-top:6px;">🏆 VICTORY • +150K Gold • +120 Gems</div></div><button class="btn-game btn-green" style="width:100%;margin-top:8px;" onclick="closeModal()">Claim</button>`);
+}
+
+function openIdleModal(){ openModal('⏳ Idle Income', `<p>Stored: <b>${fmtNum(state.idleGold)}</b> Gold • <b>${state.idlePills}</b> Pills</p><button class="btn-game btn-green" style="width:100%;" onclick="state.player.gold+=state.idleGold;state.player.pills+=state.idlePills;state.idleGold=0;state.idlePills=0;save();closeModal();toast('Claimed!');">Claim</button>`); }
+function quickCombat(){ state.player.gold+=150000; save(); toast('⚡ Quick Combat +150K Gold!'); }
+function openQuestModal(){ openModal('📜 Quest Rally', state.quests.map(q=>`<div class="quest-row"><div><b>${q.title}</b><br><small>${'★'.repeat(q.stars)} • ${q.reward}</small></div>${q.done?'✓':`<button class="btn-game btn-green" style="flex:none;" onclick="state.quests.find(x=>x.id===${q.id}).done=true;state.player.gems+=120;save();openQuestModal();">Claim</button>`}</div>`).join('')); }
+function openEventModal(t,d){ openModal('✨ '+t, `<p>${d}</p><button class="btn-game btn-green" style="width:100%;" onclick="state.player.gems+=500;save();closeModal();toast('+500 Gems!');">Claim +500 💎</button>`); }
+function openChatModal(){ openModal('💬 Server 1 Chat', `<div style="background:#fff;padding:8px;border-radius:8px;max-height:140px;overflow-y:auto;margin-bottom:8px;">${state.chat.map(c=>`<div style="font-size:12px;"><b>${c.user}:</b> ${c.msg}</div>`).join('')}</div><div style="display:flex;gap:6px;"><input id="c-inp" placeholder="Message..." style="flex:1;padding:6px;"/><button class="btn-game btn-blue" style="flex:none;" onclick="const v=document.getElementById('c-inp').value.trim();if(v){state.chat.push({user:'👑 '+state.player.name,msg:v});save();openChatModal();}">Send</button></div>`); }
+function openAdminModal(){
+  openModal('👑 Server 1 Admin Console', `
+    <div style="display:flex;gap:6px;margin-bottom:8px;"><input id="a-name" value="${state.player.name}" style="flex:1;padding:6px;"/><button class="btn-game btn-blue" style="flex:none;" onclick="state.player.name=document.getElementById('a-name').value;save();toast('Updated!');">Set Name</button></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+      <button class="btn-game btn-orange" onclick="state.player.gold+=1000000;save();toast('+1M Gold')">+1M Gold</button>
+      <button class="btn-game btn-blue" onclick="state.player.gems+=10000;save();toast('+10K Gems')">+10K Gems</button>
+      <button class="btn-game btn-green" onclick="state.player.scrolls+=100;state.player.kinjutsuScrolls+=50;save();toast('+Scrolls')">+Scrolls</button>
+      <button class="btn-game btn-red" onclick="state.player.vip=Math.min(10,state.player.vip+1);save();toast('VIP Up!')">+1 VIP</button>
+      <button class="btn-game btn-orange" onclick="state.player.wishCoins+=50;save();toast('+50 Wish Coins')">+50 Wish Coins</button>
+      <button class="btn-game btn-blue" onclick="state.player.attempts+=5;save();toast('+5 Tower Attempts')">+5 Attempts</button>
+    </div>
+    <button class="btn-game btn-red" style="width:100%;margin-top:10px;" onclick="localStorage.removeItem('shinobi_dawn_v5_s1');state=structuredClone(DEFAULT_STATE);save();closeModal();toast('Reset S1!');">🔄 Reset Server 1</button>
+  `);
+}
+function openModal(t, html){ document.getElementById('modal-title').innerHTML=t; document.getElementById('modal-body').innerHTML=html; document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+
+setInterval(()=>{ state.idleGold+=34; document.getElementById('server-time').textContent='Server Time: UTC -4 '+new Date().toLocaleTimeString('en-US',{hour12:false}); document.getElementById('idle-gold-preview').textContent=fmtNum(state.idleGold); }, 1000);
+
+initLogin(); initKonoha(); renderHUD();
+</script>
+</body>
+</html>

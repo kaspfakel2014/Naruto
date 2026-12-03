@@ -1,0 +1,6 @@
+{
+  "name": "Shinobi Dawn",
+  "description": "Mobile shinobi squad RPG for iOS and Android featuring Konoha village, Ninja Altar, Summons, Tailed Beasts, Guilds, Great Ninja War, and live combat.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
